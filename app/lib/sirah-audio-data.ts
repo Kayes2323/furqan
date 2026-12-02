@@ -18,7 +18,7 @@
 // actually has (and a section with none as `chunks: []`) — never silently
 // skipped — so the player can tell the listener which parts aren't
 // narrated yet instead of jumping over them unannounced.
-// Status: ch-01 … ch-05 and ch-11 complete; ch-06 next.
+// Status: ch-01 … ch-11 complete; ch-12 next.
 // ═══════════════════════════════════════════
 
 export interface SirahAudioChunk {
@@ -222,6 +222,120 @@ export const SIRAH_AUDIO: Record<string, SirahChapterAudio> = {
           { id: 'ch-05-s-05-0', sectionId: 'ch-05-s-05', path: '/audio/sirah/ch-05/ch-05-s-05-0.mp3', durationSec: 130.8 },
           { id: 'ch-05-s-05-1', sectionId: 'ch-05-s-05', path: '/audio/sirah/ch-05/ch-05-s-05-1.mp3', durationSec: 111.456 },
           { id: 'ch-05-s-05-2', sectionId: 'ch-05-s-05', path: '/audio/sirah/ch-05/ch-05-s-05-2.mp3', durationSec: 54.024 },
+        ],
+      },
+    ],
+  },
+  'ch-06': {
+    chapterId: 'ch-06',
+    voiceLabel: 'Charon (Gemini TTS, বাংলা পুরুষ কণ্ঠ)',
+    model: 'gemini-3.8-flash-tts',
+    generatedAt: '2026-11-29',
+    sections: [
+      {
+        sectionId: 'ch-06-s-01',
+        chunks: [
+          { id: 'ch-06-s-01-0', sectionId: 'ch-06-s-01', path: '/audio/sirah/ch-06/ch-06-s-01-0.mp3', durationSec: 113.784 },
+        ],
+      },
+    ],
+  },
+  'ch-07': {
+    chapterId: 'ch-07',
+    voiceLabel: 'Charon (Gemini TTS, বাংলা পুরুষ কণ্ঠ)',
+    model: 'gemini-3.8-flash-tts',
+    generatedAt: '2026-11-29',
+    sections: [
+      {
+        sectionId: 'ch-07-s-01',
+        chunks: [
+          { id: 'ch-07-s-01-0', sectionId: 'ch-07-s-01', path: '/audio/sirah/ch-07/ch-07-s-01-0.mp3', durationSec: 91.872 },
+          { id: 'ch-07-s-01-1', sectionId: 'ch-07-s-01', path: '/audio/sirah/ch-07/ch-07-s-01-1.mp3', durationSec: 95.496 },
+          { id: 'ch-07-s-01-2', sectionId: 'ch-07-s-01', path: '/audio/sirah/ch-07/ch-07-s-01-2.mp3', durationSec: 122.832 },
+          { id: 'ch-07-s-01-3', sectionId: 'ch-07-s-01', path: '/audio/sirah/ch-07/ch-07-s-01-3.mp3', durationSec: 26.76 },
+        ],
+      },
+      {
+        sectionId: 'ch-07-s-02',
+        chunks: [
+          { id: 'ch-07-s-02-0', sectionId: 'ch-07-s-02', path: '/audio/sirah/ch-07/ch-07-s-02-0.mp3', durationSec: 56.616 },
+        ],
+      },
+      {
+        sectionId: 'ch-07-s-03',
+        chunks: [
+          { id: 'ch-07-s-03-0', sectionId: 'ch-07-s-03', path: '/audio/sirah/ch-07/ch-07-s-03-0.mp3', durationSec: 125.328 },
+          { id: 'ch-07-s-03-1', sectionId: 'ch-07-s-03', path: '/audio/sirah/ch-07/ch-07-s-03-1.mp3', durationSec: 82.392 },
+        ],
+      },
+    ],
+  },
+  'ch-08': {
+    chapterId: 'ch-08',
+    voiceLabel: 'Charon (Gemini TTS, বাংলা পুরুষ কণ্ঠ)',
+    model: 'gemini-3.8-flash-tts',
+    generatedAt: '2026-12-02',
+    sections: [
+      {
+        sectionId: 'ch-08-s-01',
+        chunks: [
+          { id: 'ch-08-s-01-0', sectionId: 'ch-08-s-01', path: '/audio/sirah/ch-08/ch-08-s-01-0.mp3', durationSec: 91.392 },
+        ],
+      },
+    ],
+  },
+  'ch-09': {
+    chapterId: 'ch-09',
+    voiceLabel: 'Charon (Gemini TTS, বাংলা পুরুষ কণ্ঠ)',
+    model: 'gemini-3.8-flash-tts',
+    generatedAt: '2026-12-02',
+    sections: [
+      {
+        sectionId: 'ch-09-s-01',
+        chunks: [
+          { id: 'ch-09-s-01-0', sectionId: 'ch-09-s-01', path: '/audio/sirah/ch-09/ch-09-s-01-0.mp3', durationSec: 45.624 },
+        ],
+      },
+      {
+        sectionId: 'ch-09-s-02',
+        chunks: [
+          { id: 'ch-09-s-02-0', sectionId: 'ch-09-s-02', path: '/audio/sirah/ch-09/ch-09-s-02-0.mp3', durationSec: 110.592 },
+        ],
+      },
+      {
+        sectionId: 'ch-09-s-03',
+        chunks: [
+          { id: 'ch-09-s-03-0', sectionId: 'ch-09-s-03', path: '/audio/sirah/ch-09/ch-09-s-03-0.mp3', durationSec: 66.72 },
+        ],
+      },
+    ],
+  },
+  'ch-10': {
+    chapterId: 'ch-10',
+    voiceLabel: 'Charon (Gemini TTS, বাংলা পুরুষ কণ্ঠ)',
+    model: 'gemini-3.8-flash-tts',
+    generatedAt: '2026-12-02',
+    sections: [
+      {
+        sectionId: 'ch-10-s-01',
+        chunks: [
+          { id: 'ch-10-s-01-0', sectionId: 'ch-10-s-01', path: '/audio/sirah/ch-10/ch-10-s-01-0.mp3', durationSec: 86.688 },
+          { id: 'ch-10-s-01-1', sectionId: 'ch-10-s-01', path: '/audio/sirah/ch-10/ch-10-s-01-1.mp3', durationSec: 42.072 },
+        ],
+      },
+      {
+        sectionId: 'ch-10-s-02',
+        chunks: [
+          { id: 'ch-10-s-02-0', sectionId: 'ch-10-s-02', path: '/audio/sirah/ch-10/ch-10-s-02-0.mp3', durationSec: 110.424 },
+          { id: 'ch-10-s-02-1', sectionId: 'ch-10-s-02', path: '/audio/sirah/ch-10/ch-10-s-02-1.mp3', durationSec: 124.368 },
+        ],
+      },
+      {
+        sectionId: 'ch-10-s-03',
+        chunks: [
+          { id: 'ch-10-s-03-0', sectionId: 'ch-10-s-03', path: '/audio/sirah/ch-10/ch-10-s-03-0.mp3', durationSec: 125.256 },
+          { id: 'ch-10-s-03-1', sectionId: 'ch-10-s-03', path: '/audio/sirah/ch-10/ch-10-s-03-1.mp3', durationSec: 100.056 },
+          { id: 'ch-10-s-03-2', sectionId: 'ch-10-s-03', path: '/audio/sirah/ch-10/ch-10-s-03-2.mp3', durationSec: 54.24 },
         ],
       },
     ],
