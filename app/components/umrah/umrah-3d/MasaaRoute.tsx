@@ -47,27 +47,49 @@ export default function MasaaRoute({ heading, legs }: MasaaRouteProps) {
         <meshStandardMaterial color="#b9c4bd" roughness={0.5} />
       </mesh>
 
-      {/* Green-marker section: floor strips on both sides of the corridor. */}
-      {[-8, 8].map((x) => (
+      {/* Green-marker section: the men's brisk-walk zone in the middle
+          third. A wide glowing green floor band on both sides of the
+          corridor, bright green lights on both walls, and a green light
+          strip along the ceiling — so the zone reads clearly from any
+          point in the corridor. */}
+      {[-6.5, 6.5].map((x) => (
         <mesh key={x} position={[x, 0.03, greenCentre]}>
-          <boxGeometry args={[1.4, 0.03, greenLength]} />
-          <meshStandardMaterial color={GREEN} roughness={0.4} />
+          <boxGeometry args={[2.6, 0.03, greenLength]} />
+          <meshStandardMaterial
+            color={GREEN}
+            roughness={0.4}
+            emissive={GREEN}
+            emissiveIntensity={0.55}
+          />
         </mesh>
       ))}
       {/* Green lights on both walls across the middle section. */}
       {[-20, -10, 0, 10, 20].map((z) =>
         [-9.7, 9.7].map((x) => (
           <mesh key={`${x}:${z}`} position={[x, 2.2, z]}>
-            <boxGeometry args={[0.15, 0.5, 1.2]} />
+            <boxGeometry args={[0.2, 0.9, 2.0]} />
             <meshStandardMaterial
               color={GREEN}
               roughness={0.3}
               emissive={GREEN}
-              emissiveIntensity={0.5}
+              emissiveIntensity={1.2}
             />
           </mesh>
         )),
       )}
+      {/* Green ceiling strip across the middle section. */}
+      <mesh position={[0, 8.15, greenCentre]}>
+        <boxGeometry args={[18, 0.12, greenLength]} />
+        <meshStandardMaterial
+          color={GREEN}
+          roughness={0.3}
+          emissive={GREEN}
+          emissiveIntensity={0.9}
+        />
+      </mesh>
+      {/* Soft green glow over the middle section. */}
+      <pointLight position={[-4, 6, 0]} intensity={30} distance={34} decay={1.6} color="#2e9d6b" />
+      <pointLight position={[4, 6, 0]} intensity={30} distance={34} decay={1.6} color="#2e9d6b" />
 
       {arrowZs.map((z) => (
         <DirectionArrow key={z} z={z} heading={heading} />

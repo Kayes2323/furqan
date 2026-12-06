@@ -63,8 +63,8 @@ function MatafSvg({ selectedLandmarkId, onLandmarkSelect, tawafCircuits }: {
         তাওয়াফের পথ — ঘড়ির কাঁটার বিপরীত দিকে
       </text>
 
-      {/* Kaaba footprint (~13.1 × 11 m), axis-aligned for learning. */}
-      <rect x={px(-6.55)} y={py(-5.5)} width={13.1 * s} height={11 * s} rx="4" fill="#1F1F1F" />
+      {/* Kaaba footprint (12.86 × 11.03 m), axis-aligned for learning. */}
+      <rect x={px(-6.43)} y={py(-5.515)} width={12.86 * s} height={11.03 * s} rx="4" fill="#1F1F1F" />
       <text x={cx} y={cy - 2} textAnchor="middle" fontSize="12" fontWeight="700" fill="#E4C878">কাবা</text>
       <text x={cx} y={cy + 14} textAnchor="middle" fontSize="10" fill="#E4C878">শরিফ</text>
 

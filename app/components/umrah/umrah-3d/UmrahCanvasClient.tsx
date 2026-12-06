@@ -48,6 +48,13 @@ const SCENE_BACKDROP: Record<
   halq: { bg: '#e9e2d2', fog: ['#e9e2d2', 60, 160] },
 };
 
+/** Night sky for the Mataf / Haram scenes: deep blue night, warm gold
+ *  floodlights on the Kaaba and minarets (see HaramArchitecture). */
+const NIGHT_BACKDROP: { bg: string; fog: [string, number, number] } = {
+  bg: '#0d1a2e',
+  fog: ['#0d1a2e', 120, 300],
+};
+
 class CanvasErrorBoundary extends Component<
   { onLoadError: (message: string) => void; children: ReactNode },
   { hasError: boolean }
@@ -89,6 +96,11 @@ export default function UmrahCanvasClient({
   // Ambient-audio state only — SceneAudio plays nothing in this prototype.
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0.6);
+  // Day / night for the Mataf and Haram scenes (night = warm gold
+  // floodlights, as in the night footage of the reference video).
+  const [night, setNight] = useState(false);
+  const showNightToggle = scene === 'mataf' || scene === 'haram';
+  const backdrop = night && showNightToggle ? NIGHT_BACKDROP : SCENE_BACKDROP[scene];
 
   const dpr: [number, number] =
     quality === 'low' ? [1, 1] : quality === 'medium' ? [1, 1.5] : [1, 2];
@@ -115,9 +127,9 @@ export default function UmrahCanvasClient({
             });
           }}
         >
-          <color attach="background" args={[SCENE_BACKDROP[scene].bg]} />
-          {SCENE_BACKDROP[scene].fog && (
-            <fog attach="fog" args={SCENE_BACKDROP[scene].fog} />
+          <color attach="background" args={[backdrop.bg]} />
+          {backdrop.fog && (
+            <fog attach="fog" args={backdrop.fog} />
           )}
           <Suspense fallback={null}>
             <UmrahSceneRouter
@@ -127,6 +139,7 @@ export default function UmrahCanvasClient({
               tawafCircuits={tawafCircuits}
               saiLegs={saiLegs}
               onLandmarkSelect={onLandmarkSelect}
+              timeOfDay={night && showNightToggle ? 'night' : 'day'}
             />
             <PilgrimController
               scene={scene}
@@ -150,6 +163,17 @@ export default function UmrahCanvasClient({
         muted={muted}
         onToggleMute={() => setMuted((m) => !m)}
       />
+      {/* Day / night toggle for the Mataf and Haram scenes (all devices). */}
+      {showNightToggle && (
+        <button
+          type="button"
+          onClick={() => setNight((n) => !n)}
+          className="absolute right-3 top-3 z-10 rounded-full bg-black/55 px-4 py-2 text-[13px] font-semibold text-white backdrop-blur-sm"
+          aria-pressed={night}
+        >
+          {night ? 'দিনের দৃশ্য' : 'রাতের দৃশ্য'}
+        </button>
+      )}
       <TouchControls
         scene={scene}
         onMove={(x, y) => {

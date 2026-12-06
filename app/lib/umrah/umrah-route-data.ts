@@ -18,7 +18,7 @@ export interface Waypoint {
 }
 
 /** Tawaf route: 12 waypoints on a circle of radius 16 m around the Kaaba
- *  centre. Kaaba footprint is ~13.1 x 11.0 m (half-diagonal ~8.6 m), so a
+ *  centre. Kaaba footprint is 12.86 x 11.03 m (half-diagonal ~8.5 m), so a
  *  16 m radius keeps the pilgrim outside the walls with a clear margin, and
  *  keeps the required clearance from the Hijr Ismail wall on the north-west
  *  side (see the Hijr test). */
@@ -58,8 +58,9 @@ export const HIJR_ISMAIL = {
 /** Maqam Ibrahim marker position (east of the Kaaba, inside the Mataf). */
 export const MAQAM_IBRAHIM = { x: 8.5, z: 2.5 };
 
-/** Rukn al-Yamani (Yemeni Corner) — south-west corner of the Kaaba. */
-export const RUKN_YAMANI = { x: -5.5, z: 5.5 };
+/** Rukn al-Yamani (Yemeni Corner) — south-west corner of the Kaaba
+ *  (half-extents 6.43 x 5.515 m). */
+export const RUKN_YAMANI = { x: -6.43, z: 5.515 };
 
 /** Sa'i corridor: Safa at z = -60, Marwah at z = +60, straight corridor
  *  along x = 0. One-way legs alternate; leg 1 Safa -> Marwah, leg 7 ends at

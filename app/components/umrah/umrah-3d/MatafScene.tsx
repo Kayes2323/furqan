@@ -3,7 +3,7 @@
 'use client';
 
 import KaabaModel from './KaabaModel';
-import HaramArchitecture from './HaramArchitecture';
+import HaramArchitecture, { type HaramTimeOfDay } from './HaramArchitecture';
 import MatafRoute from './MatafRoute';
 import LandmarkHotspots from './LandmarkHotspots';
 import CrowdSystem from './CrowdSystem';
@@ -13,6 +13,7 @@ interface MatafSceneProps {
   reducedMotion: boolean;
   tawafCircuits: number;
   onLandmarkSelect: (landmarkId: string) => void;
+  timeOfDay?: HaramTimeOfDay;
 }
 
 export default function MatafScene({
@@ -20,10 +21,11 @@ export default function MatafScene({
   reducedMotion,
   tawafCircuits,
   onLandmarkSelect,
+  timeOfDay = 'day',
 }: MatafSceneProps) {
   return (
     <group>
-      <HaramArchitecture quality={quality} />
+      <HaramArchitecture quality={quality} timeOfDay={timeOfDay} />
       <KaabaModel />
       <MatafRoute circuits={tawafCircuits} />
       <LandmarkHotspots

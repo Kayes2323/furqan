@@ -21,7 +21,11 @@ interface CrowdSystemProps {
 
 const CROWD_COUNT = { low: 36, medium: 110, high: 220 } as const;
 
-const CLOTH_COLOURS = ['#f5f2ea', '#efe9dc', '#e3ddd0', '#d8cfc0', '#cfd4d6', '#e8e4da'];
+/** Men's ihram is white; women's abayas are mostly black, with some
+ *  dark navy, maroon, dark green or grey. About 3 in 10 pilgrims in the
+ *  crowd are women, each with a head covering in her abaya colour. */
+const MENS_IHRAM = ['#f5f2ea', '#efe9dc', '#e8e4da', '#f8f6f0'];
+const WOMENS_ABAYA = ['#191919', '#191919', '#1f2a44', '#5b2333', '#1f3d2b', '#4a4a4a'];
 
 interface Pilgrim {
   /** Orbit angle (mataf / haram) or unused. */
@@ -33,6 +37,10 @@ interface Pilgrim {
   /** Corridor z (masaa) and walk direction. */
   z: number;
   dir: number;
+  /** Woman (abaya + head covering) or man (white ihram). */
+  female: boolean;
+  /** Cloth colour for the body instance. */
+  cloth: string;
 }
 
 function mulberry32(seed: number) {
@@ -52,6 +60,10 @@ function mulberry32(seed: number) {
 function buildPilgrims(scene: CrowdScene, count: number): Pilgrim[] {
   const rand = mulberry32(scene === 'mataf' ? 7 : scene === 'masaa' ? 21 : 42);
   return Array.from({ length: count }, () => {
+    const female = rand() < 0.3;
+    const cloth = female
+      ? WOMENS_ABAYA[Math.floor(rand() * WOMENS_ABAYA.length)]
+      : MENS_IHRAM[Math.floor(rand() * MENS_IHRAM.length)];
     if (scene === 'masaa') {
       return {
         angle: 0,
@@ -59,6 +71,8 @@ function buildPilgrims(scene: CrowdScene, count: number): Pilgrim[] {
         speed: 0.7 + rand() * 0.5,
         z: -58 + rand() * 116,
         dir: rand() > 0.5 ? 1 : -1,
+        female,
+        cloth,
       };
     }
     const radius =
@@ -70,6 +84,8 @@ function buildPilgrims(scene: CrowdScene, count: number): Pilgrim[] {
       speed: walkSpeed / radius,
       z: 0,
       dir: 1,
+      female,
+      cloth,
     };
   });
 }
@@ -78,6 +94,7 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
   const count = CROWD_COUNT[quality];
   const bodiesRef = useRef<THREE.InstancedMesh>(null!);
   const headsRef = useRef<THREE.InstancedMesh>(null!);
+  const hijabsRef = useRef<THREE.InstancedMesh>(null!);
 
   // Per-pilgrim walk state lives in a ref: the crowd mutates it every frame,
   // which is what refs are for (never state, never a useMemo value).
@@ -95,12 +112,21 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
     g.translate(0, 1.62, 0);
     return g;
   }, []);
+  // Head covering for women: a slightly larger sphere over the head,
+  // in her abaya colour. Men get a zero-scale instance (hidden).
+  const hijabGeo = useMemo(() => {
+    const g = new THREE.SphereGeometry(0.21, 12, 12);
+    g.scale(1, 1.15, 1.05);
+    g.translate(0, 1.62, 0);
+    return g;
+  }, []);
   useEffect(() => {
     return () => {
       bodyGeo.dispose();
       headGeo.dispose();
+      hijabGeo.dispose();
     };
-  }, [bodyGeo, headGeo]);
+  }, [bodyGeo, headGeo, hijabGeo]);
 
   // (Re)build the crowd and place every instance when the scene changes.
   useLayoutEffect(() => {
@@ -114,13 +140,20 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
       dummy.updateMatrix();
       bodiesRef.current.setMatrixAt(i, dummy.matrix);
       headsRef.current.setMatrixAt(i, dummy.matrix);
-      colour.set(CLOTH_COLOURS[i % CLOTH_COLOURS.length]);
+      // Head covering: full size for women, zero scale (hidden) for men.
+      dummy.scale.setScalar(p.female ? 1 : 0);
+      dummy.updateMatrix();
+      hijabsRef.current.setMatrixAt(i, dummy.matrix);
+      dummy.scale.setScalar(1);
+      colour.set(p.cloth);
       bodiesRef.current.setColorAt(i, colour);
+      hijabsRef.current.setColorAt(i, colour);
     }
     bodiesRef.current.instanceMatrix.needsUpdate = true;
     headsRef.current.instanceMatrix.needsUpdate = true;
+    hijabsRef.current.instanceMatrix.needsUpdate = true;
     if (bodiesRef.current.instanceColor) bodiesRef.current.instanceColor.needsUpdate = true;
-    if (headsRef.current.instanceColor) headsRef.current.instanceColor.needsUpdate = true;
+    if (hijabsRef.current.instanceColor) hijabsRef.current.instanceColor.needsUpdate = true;
   }, [scene, count]);
 
   useFrame((_, delta) => {
@@ -147,9 +180,14 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
       dummy.updateMatrix();
       bodiesRef.current.setMatrixAt(i, dummy.matrix);
       headsRef.current.setMatrixAt(i, dummy.matrix);
+      dummy.scale.setScalar(p.female ? 1 : 0);
+      dummy.updateMatrix();
+      hijabsRef.current.setMatrixAt(i, dummy.matrix);
+      dummy.scale.setScalar(1);
     }
     bodiesRef.current.instanceMatrix.needsUpdate = true;
     headsRef.current.instanceMatrix.needsUpdate = true;
+    hijabsRef.current.instanceMatrix.needsUpdate = true;
   });
 
   return (
@@ -173,6 +211,16 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
         frustumCulled={false}
       >
         <meshStandardMaterial color="#d9b596" roughness={0.8} />
+      </instancedMesh>
+      {/* Women's head coverings, in each woman's abaya colour. */}
+      <instancedMesh
+        ref={hijabsRef}
+        args={[undefined, undefined, count]}
+        geometry={hijabGeo}
+        castShadow
+        frustumCulled={false}
+      >
+        <meshStandardMaterial color="#ffffff" roughness={0.85} />
       </instancedMesh>
     </group>
   );

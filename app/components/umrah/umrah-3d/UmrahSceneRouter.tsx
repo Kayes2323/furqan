@@ -5,6 +5,7 @@
 'use client';
 
 import type { UmrahSceneId } from '../../../lib/umrah/types';
+import type { HaramTimeOfDay } from './HaramArchitecture';
 import { nextSaiTarget } from '../../../lib/umrah/route-tracking';
 import MiqatScene from './MiqatScene';
 import HaramArrivalScene from './HaramArrivalScene';
@@ -19,6 +20,7 @@ interface UmrahSceneRouterProps {
   tawafCircuits: number;
   saiLegs: number;
   onLandmarkSelect: (landmarkId: string) => void;
+  timeOfDay?: HaramTimeOfDay;
 }
 
 export default function UmrahSceneRouter({
@@ -28,6 +30,7 @@ export default function UmrahSceneRouter({
   tawafCircuits,
   saiLegs,
   onLandmarkSelect,
+  timeOfDay = 'day',
 }: UmrahSceneRouterProps) {
   switch (scene) {
     case 'miqat':
@@ -41,6 +44,7 @@ export default function UmrahSceneRouter({
           reducedMotion={reducedMotion}
           tawafCircuits={tawafCircuits}
           onLandmarkSelect={onLandmarkSelect}
+          timeOfDay={timeOfDay}
         />
       );
     case 'masaa':
