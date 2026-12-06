@@ -45,6 +45,7 @@ const SCREEN_SECTION: Record<Screen, NavSection> = {
   'zikr-section': 'knowledge',
   'zikr-read': 'knowledge',
   'zikr-tracker': 'knowledge',
+  'zikr-garden': 'knowledge',
   'sunnah-life': 'knowledge',
   'sunnah-life-areas': 'knowledge',
   'sunnah-life-area-detail': 'knowledge',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Sunrise, ListChecks, MoonStar, ChevronRight, ShieldCheck, Target } from 'lucide-react';
+import { Sunrise, ListChecks, MoonStar, ChevronRight, ShieldCheck, Target, Sprout } from 'lucide-react';
 import { ZIKR_COLLECTION } from '../lib/zikr-data';
 import { recitationSequence } from '../lib/zikr-types';
 import { loadSectionProgress, withDailyReset, todayKey } from '../lib/zikr-progress';
@@ -9,6 +9,7 @@ import { loadSectionProgress, withDailyReset, todayKey } from '../lib/zikr-progr
 interface Props {
   onOpenSection: (sectionId: string) => void;
   onOpenTracker: () => void;
+  onOpenGarden: () => void;
 }
 
 const SECTION_VISUALS: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
@@ -17,7 +18,7 @@ const SECTION_VISUALS: Record<string, { icon: React.ElementType; color: string; 
   'before-sleep': { icon: MoonStar, color: '#3B4C8A', bg: 'rgba(59,76,138,0.12)' },
 };
 
-export default function ZikrScreen({ onOpenSection, onOpenTracker }: Props) {
+export default function ZikrScreen({ onOpenSection, onOpenTracker, onOpenGarden }: Props) {
   const [progressTick, setProgressTick] = useState(0);
 
   useEffect(() => {
@@ -97,6 +98,31 @@ export default function ZikrScreen({ onOpenSection, onOpenTracker }: Props) {
             </div>
           );
         })}
+      </div>
+
+      <div style={{ padding: '16px 16px 0' }}>
+        <div
+          onClick={onOpenGarden}
+          style={{
+            background: 'var(--card)', border: '1px solid var(--border)',
+            borderRadius: 18, padding: '16px 16px', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: 14,
+            boxShadow: '0 3px 14px rgba(15,42,25,0.07)',
+          }}
+        >
+          <div style={{
+            width: 46, height: 46, borderRadius: 14, flexShrink: 0,
+            background: 'rgba(31,122,76,0.12)', color: 'var(--accent)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}><Sprout size={22} strokeWidth={1.8} /></div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>যিকির বাগান</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.4 }}>
+              যিকির গাছ লাগান, গণনা করুন, সকাল-সন্ধ্যার যাত্রা শেষ করুন
+            </div>
+          </div>
+          <ChevronRight size={18} color="var(--text-light)" strokeWidth={1.8} />
+        </div>
       </div>
 
       <div style={{ padding: '16px 16px 0' }}>

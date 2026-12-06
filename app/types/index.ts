@@ -11,6 +11,7 @@ export type Screen =
   | 'zikr-section'
   | 'zikr-read'
   | 'zikr-tracker'
+  | 'zikr-garden'
   | 'reader'
   | 'reader-surah'
   | 'reader-search'

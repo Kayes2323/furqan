@@ -36,6 +36,8 @@ export default function MainSidebar({ current, onNavigate }: Props) {
     current === 'zikr' ||
     current === 'zikr-section' ||
     current === 'zikr-read' ||
+    current === 'zikr-tracker' ||
+    current === 'zikr-garden' ||
     current === 'recite' ||
     current === 'sunnah-life' ||
     current === 'sunnah-life-areas' ||

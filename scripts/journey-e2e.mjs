@@ -26,6 +26,7 @@ const store = (p) => p.evaluate(() => ({
   n: JSON.parse(localStorage.getItem('furqan_nazera_profile') || 'null'),
   j: JSON.parse(localStorage.getItem('furqan_journey_plan') || 'null'),
   r: localStorage.getItem('furqan_reader_last_read'),
+  g: JSON.parse(localStorage.getItem('furqan_zikr_garden_v1') || 'null'),
 }));
 const click = async (p, name) => { await p.getByRole('button', { name, exact: false }).first().click(); await p.waitForTimeout(200); };
 const noHScroll = (p) => p.evaluate(() => {
@@ -236,6 +237,66 @@ const DESKTOP = { width: 1280, height: 800 };
     await click(page, 'আবার চেষ্টা করো');
     await page.waitForTimeout(1500);
     assert.ok(await page.getByRole('tablist').count());
+  });
+  await ctx.close();
+}
+
+// ── Dhikr Garden (যিকির বাগান) ─────────────────────────────────────
+{
+  const { ctx, page } = await open(browser, { viewport: MOBILE });
+  await check('Zikr hub has a garden entry card that opens ?s=zikr-garden', async () => {
+    await page.goto(`${BASE}/?s=zikr`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(2500);
+    await page.getByText('যিকির বাগান', { exact: true }).click();
+    await page.waitForFunction(() => location.search.includes('s=zikr-garden'));
+  });
+  await check('garden home seeds 6 default plants, shows the scholar-review disclaimer, no horizontal scroll', async () => {
+    await page.waitForTimeout(1500);
+    assert.ok(await page.getByText('যিকির বাগান', { exact: true }).count());
+    assert.ok(await page.getByText('শিক্ষামূলক খসড়া — আলেমের রিভিউ অপেক্ষমাণ').count());
+    const g = (await store(page)).g;
+    assert.equal(g.version, 1);
+    assert.equal(g.plants.length, 6);
+    assert.deepEqual(g.plants.map((p) => p.zikrId).sort(), ['bs-5a', 'bs-5b', 'bs-5c', 'me-5', 'me-6', 'op-12b']);
+    assert.ok(await noHScroll(page));
+  });
+  await check('plant details show the repo target, pending meaning, and no invented Arabic', async () => {
+    await page.getByText('সুবহানাল্লাহ', { exact: true }).first().click();
+    await page.waitForTimeout(800);
+    assert.ok(await page.getByText(/লক্ষ্য: ৩৩ বার/).count());
+    assert.ok(await page.getByText(/বাংলা অর্থ যাচাইয়ের অপেক্ষায়/).count());
+    assert.ok(await page.getByText(/আরবি পাঠ যাচাইয়ের অপেক্ষায়/).count());
+  });
+  await check('session: tap counts, undo fixes one tap, pause/resume keep the count, finish applies once', async () => {
+    await click(page, 'গণনা শুরু করুন');
+    await page.waitForTimeout(600);
+    const counter = page.locator('.zikr-counter');
+    await counter.click(); await page.waitForTimeout(150);
+    await counter.click(); await page.waitForTimeout(150);
+    await counter.click(); await page.waitForTimeout(150);
+    await page.getByRole('button', { name: 'এক কমান' }).click();
+    await page.waitForTimeout(200);
+    await page.getByRole('button', { name: 'বিরতি', exact: true }).click();
+    await page.waitForTimeout(200);
+    assert.ok(await page.getByText('বিরতিতে আছে').count());
+    await page.getByRole('button', { name: 'চালু করুন', exact: true }).click();
+    await page.waitForTimeout(200);
+    await page.getByRole('button', { name: 'সংরক্ষণ করে শেষ করুন' }).click();
+    await page.waitForTimeout(600);
+    const g = (await store(page)).g;
+    assert.equal(g.sessions.filter((s) => s.status === 'finished').length, 1);
+    const plant = g.plants.find((p) => p.zikrId === 'bs-5a');
+    assert.equal(plant.totalCount, 2);
+    assert.equal(g.activeSession, null);
+  });
+  await check('journey: morning steps come from the repo section and show the me-2 caveat', async () => {
+    await page.getByRole('button', { name: 'পিছনে যান' }).first().click();
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'সকাল', exact: true }).click();
+    await page.waitForTimeout(800);
+    assert.ok(await page.getByText('সকালের যাত্রা', { exact: true }).count());
+    assert.ok(await page.getByText('আয়াতুল কুরসি', { exact: true }).count());
+    assert.ok(await page.getByText(/মাওযূ/).count());
   });
   await ctx.close();
 }

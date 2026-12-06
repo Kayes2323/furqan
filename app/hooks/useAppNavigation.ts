@@ -115,6 +115,10 @@ export function useAppNavigation(scrollContainerRef?: RefObject<HTMLElement | nu
     navigate({ screen: 'zikr-tracker' });
   }, [navigate]);
 
+  const openZikrGarden = useCallback(() => {
+    navigate({ screen: 'zikr-garden' });
+  }, [navigate]);
+
   const openReader = useCallback(() => {
     navigate({ screen: 'reader' });
   }, [navigate]);
@@ -230,6 +234,7 @@ export function useAppNavigation(scrollContainerRef?: RefObject<HTMLElement | nu
     openZikrSection,
     openZikrReading,
     openZikrTracker,
+    openZikrGarden,
     openReader,
     openReaderSurah,
     openReaderSearch,

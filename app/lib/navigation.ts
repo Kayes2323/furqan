@@ -20,7 +20,7 @@ export interface AppRoute {
 
 const VALID_SCREENS: Screen[] = [
   'home', 'nur', 'knowledge', 'research', 'sirah', 'sirah-part', 'sirah-read', 'qibla',
-  'zikr', 'zikr-section', 'zikr-read', 'zikr-tracker', 'reader', 'reader-surah', 'reader-search', 'reader-bookmarks',
+  'zikr', 'zikr-section', 'zikr-read', 'zikr-tracker', 'zikr-garden', 'reader', 'reader-surah', 'reader-search', 'reader-bookmarks',
   'quran-journey', 'khatm-setup', 'nazera-setup', 'recite',
   'quran-hub', 'quran-topics', 'topic-detail', 'important-detail',
   'sunnah-life', 'sunnah-life-areas', 'sunnah-life-area-detail', 'sunnah-practice-detail',

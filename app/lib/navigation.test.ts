@@ -47,6 +47,14 @@ test('setup screens (full-screen forms) stay reachable as before', () => {
   assert.deepEqual(route('s=nazera-setup'), { screen: 'nazera-setup' });
 });
 
+test('zikr-garden: valid screen, round-trips, owned by the knowledge tab', () => {
+  assert.equal(isValidScreen('zikr-garden'), true);
+  const r = route('s=zikr-garden');
+  assert.deepEqual(r, { screen: 'zikr-garden' });
+  assert.equal(routeToUrl(r), '/?s=zikr-garden');
+  assert.deepEqual(route(routeToUrl(r).slice(2)), r);
+});
+
 test('unrelated routes are unaffected (reader deep link keeps its params)', () => {
   assert.deepEqual(route('s=reader-surah&rsurah=18&rayah=10'), { screen: 'reader-surah', readerSurah: 18, readerAyah: 10 });
   assert.deepEqual(route(''), { screen: 'home' });

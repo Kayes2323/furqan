@@ -13,6 +13,7 @@ import ZikrScreen from './components/ZikrScreen';
 import ZikrSectionScreen from './components/ZikrSectionScreen';
 import ZikrReadingScreen from './components/ZikrReadingScreen';
 import ZikrTrackerScreen from './components/ZikrTrackerScreen';
+import DhikrGardenScreen from './components/zikr-garden/DhikrGardenScreen';
 import ReaderScreen from './components/ReaderScreen';
 import ReaderSurahScreen from './components/ReaderSurahScreen';
 import ReaderSearchScreen from './components/ReaderSearchScreen';
@@ -63,6 +64,7 @@ function AppShell() {
     openZikrSection,
     openZikrReading,
     openZikrTracker,
+    openZikrGarden,
     openReader,
     openReaderSurah,
     openReaderSearch,
@@ -165,7 +167,7 @@ function AppShell() {
           />
         )}
         {screen === 'qibla' && <QiblaScreen onBack={back} />}
-        {screen === 'zikr' && <ZikrScreen onOpenSection={openZikrSection} onOpenTracker={openZikrTracker} />}
+        {screen === 'zikr' && <ZikrScreen onOpenSection={openZikrSection} onOpenTracker={openZikrTracker} onOpenGarden={openZikrGarden} />}
         {screen === 'zikr-section' && (
           <ZikrSectionScreen sectionId={zikrSectionId} onBack={back} onOpenReading={openZikrReading} onOpenSurah={openReaderSurah} />
         )}
@@ -173,6 +175,7 @@ function AppShell() {
           <ZikrReadingScreen sectionId={zikrSectionId} itemId={zikrItemId} onBack={back} onOpenSurah={openReaderSurah} />
         )}
         {screen === 'zikr-tracker' && <ZikrTrackerScreen onBack={back} />}
+        {screen === 'zikr-garden' && <DhikrGardenScreen onBack={back} onOpenSurah={openReaderSurah} />}
         {screen === 'reader' && (
           <ReaderScreen
             onBack={back}
