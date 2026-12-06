@@ -9,6 +9,7 @@
 
 import { useMemo } from 'react';
 import * as THREE from 'three';
+import { MeshReflectorMaterial } from '@react-three/drei';
 import { makeMarbleFloorTexture } from './textures';
 
 export type HaramQuality = 'low' | 'medium' | 'high';
@@ -145,6 +146,7 @@ export default function HaramArchitecture({
         shadow-camera-top={70}
         shadow-camera-bottom={-70}
         shadow-camera-far={220}
+        shadow-bias={-0.0002}
       />
       {/* Night floodlights: warm gold light washing the Kaaba and Mataf,
           as in the night footage — the white marble reflects it. */}
@@ -158,14 +160,44 @@ export default function HaramArchitecture({
         </>
       )}
 
-      {/* Marble floor: Thassos white marble, tile grid + faint veins. */}
+      {/* Night moon: a pale disc high in the north-west, so the night sky
+          is not an empty void. */}
+      {night && (
+        <mesh position={[-58, 66, -78]} rotation={[0.5, 0.6, 0]}>
+          <circleGeometry args={[3.2, 32]} />
+          <meshBasicMaterial color="#e8eefc" fog={false} />
+        </mesh>
+      )}
+
+      {/* Marble floor: Thassos white marble, tile grid + faint veins.
+          On medium/high quality the floor is a real planar reflector, so
+          the Kaaba, the gold band and the floodlights reflect in the
+          polished marble as in the night footage; on low quality it is a
+          plain (cheaper) standard material. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <circleGeometry args={[floorRadius, 64]} />
-        <meshStandardMaterial
-          map={floorTexture}
-          color={night ? '#cfd4de' : '#ffffff'}
-          roughness={night ? 0.22 : 0.35}
-        />
+        {quality === 'low' ? (
+          <meshStandardMaterial
+            map={floorTexture}
+            color={night ? '#cfd4de' : '#ffffff'}
+            roughness={night ? 0.22 : 0.35}
+          />
+        ) : (
+          <MeshReflectorMaterial
+            map={floorTexture}
+            color={night ? '#cfd4de' : '#ffffff'}
+            roughness={night ? 0.3 : 0.42}
+            metalness={0.05}
+            blur={[280, 60]}
+            resolution={512}
+            mixBlur={1}
+            mixStrength={night ? 10 : 6}
+            depthScale={0.8}
+            minDepthThreshold={0.4}
+            maxDepthThreshold={1.4}
+            mirror={night ? 0.5 : 0.3}
+          />
+        )}
       </mesh>
       {/* Subtle darker ring marking the Mataf area. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow>

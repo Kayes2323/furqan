@@ -41,6 +41,10 @@ interface Pilgrim {
   female: boolean;
   /** Cloth colour for the body instance. */
   cloth: string;
+  /** Walk-cycle phase (seconds) — staggers the step bob. */
+  phase: number;
+  /** Base orbit radius, for the slow lane drift. */
+  baseRadius: number;
 }
 
 function mulberry32(seed: number) {
@@ -73,6 +77,8 @@ function buildPilgrims(scene: CrowdScene, count: number): Pilgrim[] {
         dir: rand() > 0.5 ? 1 : -1,
         female,
         cloth,
+        phase: rand() * Math.PI * 2,
+        baseRadius: 0,
       };
     }
     const radius =
@@ -86,6 +92,8 @@ function buildPilgrims(scene: CrowdScene, count: number): Pilgrim[] {
       dir: 1,
       female,
       cloth,
+      phase: rand() * Math.PI * 2,
+      baseRadius: radius,
     };
   });
 }
@@ -156,15 +164,17 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
     if (hijabsRef.current.instanceColor) hijabsRef.current.instanceColor.needsUpdate = true;
   }, [scene, count]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     if (reducedMotion) return;
     const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
     const dummy = new THREE.Object3D();
     const pilgrims = pilgrimsRef.current;
     for (let i = 0; i < count; i++) {
       const p = pilgrims[i];
       if (scene === 'masaa') {
-        p.z += p.dir * p.speed * dt;
+        // Walk speed breathes a little — nobody walks like a metronome.
+        p.z += p.dir * p.speed * (1 + 0.15 * Math.sin(t * 0.11 + p.phase)) * dt;
         if (p.z > 58) {
           p.z = 58;
           p.dir = -1;
@@ -174,9 +184,12 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
         }
       } else {
         // Counter-clockwise: angle decreases, Kaaba on the pilgrim's left.
-        p.angle -= p.speed * dt;
+        // Speed breathes slightly, and the orbit radius drifts slowly so
+        // the crowd does not walk in perfect concentric ruts.
+        p.angle -= p.speed * (1 + 0.15 * Math.sin(t * 0.11 + p.phase)) * dt;
+        p.radius = p.baseRadius + 0.4 * Math.sin(t * 0.07 + p.phase);
       }
-      placePilgrim(dummy, scene, p);
+      placePilgrim(dummy, scene, p, t);
       dummy.updateMatrix();
       bodiesRef.current.setMatrixAt(i, dummy.matrix);
       headsRef.current.setMatrixAt(i, dummy.matrix);
@@ -228,16 +241,18 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
 
 /** Position the dummy at the pilgrim's place, facing its direction of
  *  travel. Body geometry is centred at y ~0.85, head at ~1.62, so the
- *  dummy sits at floor level. */
-function placePilgrim(dummy: THREE.Object3D, scene: CrowdScene, p: Pilgrim) {
+ *  dummy sits at floor level. A small step bob (two steps per cycle)
+ *  keeps the walk from looking like gliding. */
+function placePilgrim(dummy: THREE.Object3D, scene: CrowdScene, p: Pilgrim, t = 0) {
+  const bob = Math.abs(Math.sin(t * 3.2 + p.phase)) * 0.035;
   if (scene === 'masaa') {
-    dummy.position.set(p.radius, 0, p.z);
+    dummy.position.set(p.radius, bob, p.z);
     dummy.rotation.set(0, p.dir > 0 ? Math.PI : 0, 0);
     return;
   }
   const x = p.radius * Math.cos(p.angle);
   const z = p.radius * Math.sin(p.angle);
-  dummy.position.set(x, 0, z);
+  dummy.position.set(x, bob, z);
   // Face along the CCW tangent (sin(angle), -cos(angle)). A dummy's forward
   // is -Z, so rotation.y = -angle.
   dummy.rotation.set(0, -p.angle, 0);

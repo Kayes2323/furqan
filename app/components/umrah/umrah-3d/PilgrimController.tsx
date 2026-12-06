@@ -149,6 +149,14 @@ export default function PilgrimController({
   const posRef = useRef({ x: START_POSITIONS[scene].x, z: START_POSITIONS[scene].z });
   const yawRef = useRef(START_POSITIONS[scene].yaw);
   const pitchRef = useRef(0);
+  /** Damped camera angles: the rendered camera eases towards the target
+   *  yaw/pitch every frame (inertia), so drags and guided turns feel
+   *  smooth instead of snapping. */
+  const smoothYawRef = useRef(START_POSITIONS[scene].yaw);
+  const smoothPitchRef = useRef(START_POSITIONS[scene].pitch);
+  /** Smoothed walk input: the joystick/keys ease in and out instead of
+   *  starting and stopping dead. */
+  const smoothMoveRef = useRef({ x: 0, y: 0 });
   /** Extra look angle while guided mode steers the base yaw. */
   const lookOffsetRef = useRef(0);
   const keysRef = useRef<Set<string>>(new Set());
@@ -161,6 +169,9 @@ export default function PilgrimController({
     posRef.current = { x: start.x, z: start.z };
     yawRef.current = start.yaw;
     pitchRef.current = start.pitch;
+    smoothYawRef.current = start.yaw;
+    smoothPitchRef.current = start.pitch;
+    smoothMoveRef.current = { x: 0, y: 0 };
     lookOffsetRef.current = 0;
     tawafRef.current = createTawafTracker();
     saiRef.current = createSaiTracker();
@@ -320,8 +331,14 @@ export default function PilgrimController({
         (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) +
         movementInput.current.moveX;
       const yaw = yawRef.current;
-      let mx = -Math.sin(yaw) * fwd + Math.cos(yaw) * strafe;
-      let mz = -Math.cos(yaw) * fwd - Math.sin(yaw) * strafe;
+      const smoothMove = smoothMoveRef.current;
+      // Ease the walk input towards the target so starting, stopping and
+      // joystick moves accelerate smoothly instead of jerking.
+      const moveK = 1 - Math.exp(-dt * 8);
+      smoothMove.x += (strafe - smoothMove.x) * moveK;
+      smoothMove.y += (fwd - smoothMove.y) * moveK;
+      let mx = -Math.sin(yaw) * smoothMove.y + Math.cos(yaw) * smoothMove.x;
+      let mz = -Math.cos(yaw) * smoothMove.y - Math.sin(yaw) * smoothMove.x;
       const len = Math.hypot(mx, mz);
       if (len > 1) {
         mx /= len;
@@ -336,8 +353,17 @@ export default function PilgrimController({
     pos.z = clamped.z;
 
     camera.position.set(pos.x, EYE_HEIGHT_M, pos.z);
-    camera.rotation.y = yawRef.current + lookOffsetRef.current;
-    camera.rotation.x = pitchRef.current;
+    // Damped look: the rendered camera eases towards the target yaw and
+    // pitch (rate ~10/s), giving the view inertia without lagging the
+    // route logic, which reads the undamped refs.
+    const lookK = 1 - Math.exp(-dt * 10);
+    const targetYaw = yawRef.current + lookOffsetRef.current;
+    let yawDelta = targetYaw - smoothYawRef.current;
+    yawDelta = Math.atan2(Math.sin(yawDelta), Math.cos(yawDelta));
+    smoothYawRef.current += yawDelta * lookK;
+    smoothPitchRef.current += (pitchRef.current - smoothPitchRef.current) * lookK;
+    camera.rotation.y = smoothYawRef.current;
+    camera.rotation.x = smoothPitchRef.current;
     camera.rotation.z = 0;
 
     // Route tracking — the only place circuits / legs are detected.

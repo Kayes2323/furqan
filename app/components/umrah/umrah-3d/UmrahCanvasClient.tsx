@@ -49,10 +49,11 @@ const SCENE_BACKDROP: Record<
 };
 
 /** Night sky for the Mataf / Haram scenes: deep blue night, warm gold
- *  floodlights on the Kaaba and minarets (see HaramArchitecture). */
+ *  floodlights on the Kaaba and minarets (see HaramArchitecture), and a
+ *  pale moon — the night mood of the reference video. */
 const NIGHT_BACKDROP: { bg: string; fog: [string, number, number] } = {
-  bg: '#0d1a2e',
-  fog: ['#0d1a2e', 120, 300],
+  bg: '#0a1526',
+  fog: ['#0a1526', 120, 300],
 };
 
 class CanvasErrorBoundary extends Component<
@@ -102,8 +103,10 @@ export default function UmrahCanvasClient({
   const showNightToggle = scene === 'mataf' || scene === 'haram';
   const backdrop = night && showNightToggle ? NIGHT_BACKDROP : SCENE_BACKDROP[scene];
 
+  // Device pixel ratio is capped (high: 1.75) so high-density phones do
+  // not render at 2x-3x and burn the GPU on a full-screen reflector.
   const dpr: [number, number] =
-    quality === 'low' ? [1, 1] : quality === 'medium' ? [1, 1.5] : [1, 2];
+    quality === 'low' ? [1, 1] : quality === 'medium' ? [1, 1.5] : [1, 1.75];
 
   return (
     <div

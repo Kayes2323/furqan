@@ -24,6 +24,9 @@ interface TouchControlsProps {
 }
 
 const STICK_RADIUS_PX = 48;
+/** Stick travel below this fraction of the radius is ignored, so a
+ *  resting thumb does not drift the pilgrim. */
+const STICK_DEAD_ZONE = 0.12;
 
 export default function TouchControls({
   scene,
@@ -53,7 +56,12 @@ export default function TouchControls({
       dy = (dy / len) * STICK_RADIUS_PX;
     }
     setKnob({ x: dx, y: dy });
-    // Up on the stick is forward.
+    // Up on the stick is forward. Inside the dead zone, report no movement.
+    const mag = Math.hypot(dx, dy) / STICK_RADIUS_PX;
+    if (mag < STICK_DEAD_ZONE) {
+      onMove(0, 0);
+      return;
+    }
     onMove(dx / STICK_RADIUS_PX, -dy / STICK_RADIUS_PX);
   };
 
