@@ -32,6 +32,22 @@ export interface UmrahCanvasProps {
   onLoadError: (message: string) => void;
 }
 
+/** Sky colour and fog per scene. Rendered as direct children of the
+ *  <Canvas> below (never nested inside a scene component's <group>): a
+ *  `<color attach="background">` inside a group only sets an unused
+ *  property on that group and never reaches the scene — which is why every
+ *  scene used to render against a dark void instead of its sky colour. */
+const SCENE_BACKDROP: Record<
+  UmrahSceneId,
+  { bg: string; fog?: [string, number, number] }
+> = {
+  mataf: { bg: '#cfe0ea', fog: ['#cfe0ea', 130, 320] },
+  haram: { bg: '#cfe0ea', fog: ['#cfe0ea', 130, 320] },
+  masaa: { bg: '#e8e2d4' },
+  miqat: { bg: '#dfe9e4', fog: ['#dfe9e4', 60, 160] },
+  halq: { bg: '#e9e2d2', fog: ['#e9e2d2', 60, 160] },
+};
+
 class CanvasErrorBoundary extends Component<
   { onLoadError: (message: string) => void; children: ReactNode },
   { hasError: boolean }
@@ -55,6 +71,7 @@ class CanvasErrorBoundary extends Component<
 export default function UmrahCanvasClient({
   scene,
   mode,
+  tawafCircuits,
   saiLegs,
   onTawafCircuitComplete,
   onSaiLegComplete,
@@ -85,20 +102,29 @@ export default function UmrahCanvasClient({
         <Canvas
           dpr={dpr}
           shadows={quality === 'high' ? 'soft' : quality === 'medium'}
-          camera={{ fov: 55, near: 0.1, far: 600, position: [16, 1.7, 0] }}
+          camera={{ fov: 55, near: 0.1, far: 600, position: [24, 1.7, 0] }}
           gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', (e) => {
               e.preventDefault();
+              // The canvas fires this when it is removed from the page
+              // (e.g. the user switches to the 2D map tab) — that is not a
+              // failure, so only report a loss while still mounted.
+              if (!gl.domElement.isConnected) return;
               onLoadError('WebGL context হারিয়ে গেছে — পৃষ্ঠাটি রিফ্রেশ করুন।');
             });
           }}
         >
+          <color attach="background" args={[SCENE_BACKDROP[scene].bg]} />
+          {SCENE_BACKDROP[scene].fog && (
+            <fog attach="fog" args={SCENE_BACKDROP[scene].fog} />
+          )}
           <Suspense fallback={null}>
             <UmrahSceneRouter
               scene={scene}
               quality={quality}
               reducedMotion={reducedMotion}
+              tawafCircuits={tawafCircuits}
               saiLegs={saiLegs}
               onLandmarkSelect={onLandmarkSelect}
             />
@@ -117,6 +143,7 @@ export default function UmrahCanvasClient({
       </CanvasErrorBoundary>
 
       <DesktopControls
+        scene={scene}
         guidedCamera={guidedCamera}
         onToggleGuidedCamera={() => setGuidedOverride(!guidedCamera)}
         onResetView={() => setResetSignal((s) => s + 1)}
@@ -124,6 +151,7 @@ export default function UmrahCanvasClient({
         onToggleMute={() => setMuted((m) => !m)}
       />
       <TouchControls
+        scene={scene}
         onMove={(x, y) => {
           movementInputRef.current.moveX = x;
           movementInputRef.current.moveY = y;

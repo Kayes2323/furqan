@@ -44,8 +44,9 @@ export default function HaramArchitecture({
 
   return (
     <group>
-      <color attach="background" args={['#cfe0ea']} />
-      <fog attach="fog" args={['#cfe0ea', 130, 320]} />
+      {/* Sky and fog are set on the scene itself by SceneBackdrop in
+          UmrahCanvasClient (a <color attach="background"> nested in a
+          group never reaches the scene). */}
       <ambientLight intensity={0.65} />
       <directionalLight
         position={[50, 70, 25]}

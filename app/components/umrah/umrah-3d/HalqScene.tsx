@@ -11,8 +11,8 @@ interface HalqSceneProps {
 export default function HalqScene({ quality }: HalqSceneProps) {
   return (
     <group>
-      <color attach="background" args={['#e9e2d2']} />
-      <fog attach="fog" args={['#e9e2d2', 60, 160]} />
+      {/* Sky and fog are set on the scene itself by SceneBackdrop in
+          UmrahCanvasClient. */}
       <ambientLight intensity={0.7} />
       <directionalLight
         position={[-15, 28, 12]}

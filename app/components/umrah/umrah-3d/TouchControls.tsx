@@ -9,8 +9,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import type { UmrahSceneId } from '../../../lib/umrah/types';
 
 interface TouchControlsProps {
+  scene: UmrahSceneId;
   /** -1..1, x = strafe right, y = forward. */
   onMove: (x: number, y: number) => void;
   onRelease: () => void;
@@ -24,6 +26,7 @@ interface TouchControlsProps {
 const STICK_RADIUS_PX = 48;
 
 export default function TouchControls({
+  scene,
   onMove,
   onRelease,
   guidedCamera,
@@ -32,6 +35,7 @@ export default function TouchControls({
   muted,
   onToggleMute,
 }: TouchControlsProps) {
+  const resetLabel = scene === 'mataf' || scene === 'haram' ? 'কাবার দিকে ফিরুন' : 'শুরুতে ফিরুন';
   const baseRef = useRef<HTMLDivElement>(null);
   const pointerIdRef = useRef<number | null>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
@@ -107,7 +111,7 @@ export default function TouchControls({
           onClick={onResetView}
           className="min-h-12 rounded-full bg-black/55 px-5 py-3 text-[14px] font-semibold text-white backdrop-blur-sm"
         >
-          শুরুতে ফিরুন
+          {resetLabel}
         </button>
         <button
           type="button"

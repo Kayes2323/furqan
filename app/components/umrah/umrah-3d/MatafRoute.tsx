@@ -6,10 +6,11 @@
 'use client';
 
 import { useMemo } from 'react';
-import { MATAF_WAYPOINTS, MATAF_RADIUS_M } from '../../../lib/umrah/umrah-route-data';
+import { MATAF_WAYPOINTS, MATAF_RADIUS_M, TAWAF_TOTAL_CIRCUITS } from '../../../lib/umrah/umrah-route-data';
 
 const ROUTE_GREEN = '#2e7d5b';
 const ROUTE_LINE = '#7fb89e';
+const PROGRESS_GOLD = '#c9a227';
 
 function RouteArrow({ angle }: { angle: number }) {
   // Arrow at circle angle `angle`, pointing along the CCW tangent
@@ -27,11 +28,16 @@ function RouteArrow({ angle }: { angle: number }) {
   );
 }
 
-export default function MatafRoute() {
+export default function MatafRoute({ circuits }: { circuits: number }) {
   const arrows = useMemo(
     () => Array.from({ length: 12 }, (_, i) => -((i + 0.5) / 12) * Math.PI * 2),
     [],
   );
+  // Completed circuits as a gold arc over the route ring. The ring lies in
+  // the XY plane before its -π/2 X-rotation, where world angle = -θ; the
+  // Tawaf runs from world angle 0 towards -2π, so the arc grows with θ
+  // from 0 to (circuits / 7) * 2π.
+  const progressTheta = Math.max(0, Math.min(circuits, TAWAF_TOTAL_CIRCUITS)) / TAWAF_TOTAL_CIRCUITS * Math.PI * 2;
   return (
     <group>
       {/* Soft ring marking the Tawaf circle. */}
@@ -39,6 +45,17 @@ export default function MatafRoute() {
         <ringGeometry args={[MATAF_RADIUS_M - 0.35, MATAF_RADIUS_M + 0.35, 64]} />
         <meshStandardMaterial color={ROUTE_LINE} roughness={0.5} transparent opacity={0.55} />
       </mesh>
+
+      {/* Completed circuits: a gold arc growing counter-clockwise from the
+          Black Stone alignment, one seventh of the circle per circuit. */}
+      {progressTheta > 0.01 && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+          <ringGeometry
+            args={[MATAF_RADIUS_M - 0.55, MATAF_RADIUS_M + 0.55, 64, 1, 0, progressTheta]}
+          />
+          <meshStandardMaterial color={PROGRESS_GOLD} roughness={0.35} metalness={0.4} transparent opacity={0.9} />
+        </mesh>
+      )}
 
       {/* Waypoint discs; the start/finish line (waypoint 0) is green. */}
       {MATAF_WAYPOINTS.map((w, i) => (

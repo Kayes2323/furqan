@@ -5,12 +5,15 @@
 'use client';
 
 import { useMemo } from 'react';
-import { SAI_CORRIDOR } from '../../../lib/umrah/umrah-route-data';
+import { SAI_CORRIDOR, SAI_TOTAL_LEGS } from '../../../lib/umrah/umrah-route-data';
+import { nextSaiTarget } from '../../../lib/umrah/route-tracking';
 
 export type SaiHeading = 'toMarwah' | 'toSafa';
 
 interface MasaaRouteProps {
   heading: SaiHeading;
+  /** Completed Sa'i legs (0–7) — shown as filled pips along the corridor. */
+  legs: number;
 }
 
 const GREEN = '#2e7d5b';
@@ -28,11 +31,14 @@ function DirectionArrow({ z, heading }: { z: number; heading: SaiHeading }) {
   );
 }
 
-export default function MasaaRoute({ heading }: MasaaRouteProps) {
+export default function MasaaRoute({ heading, legs }: MasaaRouteProps) {
   const arrowZs = useMemo(() => [-45, -30, -10, 10, 30, 45], []);
   const greenLength = SAI_CORRIDOR.greenMarkers.toZ - SAI_CORRIDOR.greenMarkers.fromZ;
   const greenCentre =
     (SAI_CORRIDOR.greenMarkers.fromZ + SAI_CORRIDOR.greenMarkers.toZ) / 2;
+  const doneLegs = Math.max(0, Math.min(legs, SAI_TOTAL_LEGS));
+  // The end the current leg heads towards — its ring glows brighter.
+  const targetEnd = nextSaiTarget(legs);
   return (
     <group>
       {/* Centre line along the corridor. */}
@@ -67,20 +73,53 @@ export default function MasaaRoute({ heading }: MasaaRouteProps) {
         <DirectionArrow key={z} z={z} heading={heading} />
       ))}
 
-      {/* End markers at Safa and Marwah. */}
+      {/* End markers at Safa and Marwah; the end the current leg heads
+          towards glows brighter so the pilgrim can see where to go. */}
       {[
         { z: SAI_CORRIDOR.safa.z, label: 'safa' },
         { z: SAI_CORRIDOR.marwah.z, label: 'marwah' },
-      ].map(({ z, label }) => (
-        <mesh
-          key={label}
-          rotation={[-Math.PI / 2, 0, 0]}
-          position={[0, 0.04, z]}
-        >
-          <ringGeometry args={[1.6, 2.1, 32]} />
-          <meshStandardMaterial color={GOLD} roughness={0.3} metalness={0.7} />
-        </mesh>
-      ))}
+      ].map(({ z, label }) => {
+        const isTarget = targetEnd === label && doneLegs < SAI_TOTAL_LEGS;
+        return (
+          <mesh
+            key={label}
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, 0.04, z]}
+          >
+            <ringGeometry args={[1.6, 2.1, 32]} />
+            <meshStandardMaterial
+              color={GOLD}
+              roughness={0.3}
+              metalness={0.7}
+              emissive={isTarget ? GOLD : '#000000'}
+              emissiveIntensity={isTarget ? 0.6 : 0}
+            />
+          </mesh>
+        );
+      })}
+
+      {/* Leg progress: seven pips along the west side of the corridor —
+          gold when that leg is done, pale while it is still ahead. */}
+      {Array.from({ length: SAI_TOTAL_LEGS }, (_, i) => {
+        const z = -45 + i * 15;
+        const done = i < doneLegs;
+        return (
+          <mesh
+            key={i}
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[-8.5, 0.04, z]}
+          >
+            <circleGeometry args={[0.55, 24]} />
+            <meshStandardMaterial
+              color={done ? GOLD : '#f5f2e8'}
+              roughness={0.35}
+              metalness={done ? 0.5 : 0}
+              emissive={done ? GOLD : '#000000'}
+              emissiveIntensity={done ? 0.35 : 0}
+            />
+          </mesh>
+        );
+      })}
     </group>
   );
 }

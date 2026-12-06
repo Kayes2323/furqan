@@ -16,6 +16,7 @@ interface UmrahSceneRouterProps {
   scene: UmrahSceneId;
   quality: 'low' | 'medium' | 'high';
   reducedMotion: boolean;
+  tawafCircuits: number;
   saiLegs: number;
   onLandmarkSelect: (landmarkId: string) => void;
 }
@@ -24,6 +25,7 @@ export default function UmrahSceneRouter({
   scene,
   quality,
   reducedMotion,
+  tawafCircuits,
   saiLegs,
   onLandmarkSelect,
 }: UmrahSceneRouterProps) {
@@ -37,6 +39,7 @@ export default function UmrahSceneRouter({
         <MatafScene
           quality={quality}
           reducedMotion={reducedMotion}
+          tawafCircuits={tawafCircuits}
           onLandmarkSelect={onLandmarkSelect}
         />
       );
@@ -46,6 +49,7 @@ export default function UmrahSceneRouter({
           quality={quality}
           reducedMotion={reducedMotion}
           heading={nextSaiTarget(saiLegs) === 'marwah' ? 'toMarwah' : 'toSafa'}
+          saiLegs={saiLegs}
           onLandmarkSelect={onLandmarkSelect}
         />
       );

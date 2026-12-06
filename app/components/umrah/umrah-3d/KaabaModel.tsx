@@ -77,16 +77,30 @@ export default function KaabaModel() {
       </mesh>
 
       {/* Gold door on the east face (x = +6.55), raised ~2.2 m, north of the
-          Black Stone along the same face. */}
+          Black Stone along the same face. Metalness is kept moderate with
+          a faint gold emissive: bare high-metalness faces render almost
+          black without an environment map, and the door must read as gold. */}
       <group position={[6.55, 0, 0.5]}>
         <mesh position={[0.08, 3.8, 0]} castShadow>
           <boxGeometry args={[0.16, 3.2, 2.4]} />
-          <meshStandardMaterial color={GOLD} roughness={0.2} metalness={0.9} />
+          <meshStandardMaterial
+            color={GOLD}
+            roughness={0.35}
+            metalness={0.55}
+            emissive="#6a5410"
+            emissiveIntensity={0.25}
+          />
         </mesh>
         {/* Door frame and centre seam. */}
         <mesh position={[0.17, 3.8, 0]}>
           <boxGeometry args={[0.06, 3.4, 2.7]} />
-          <meshStandardMaterial color={GOLD_DARK} roughness={0.3} metalness={0.8} />
+          <meshStandardMaterial
+            color={GOLD_DARK}
+            roughness={0.4}
+            metalness={0.5}
+            emissive="#4a3a08"
+            emissiveIntensity={0.2}
+          />
         </mesh>
         <mesh position={[0.19, 3.8, 0]}>
           <boxGeometry args={[0.04, 3.0, 0.08]} />

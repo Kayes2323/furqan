@@ -3,7 +3,12 @@
 // coarse-pointer (touch) devices, where TouchControls takes over.
 'use client';
 
+import type { UmrahSceneId } from '../../../lib/umrah/types';
+
 interface DesktopControlsProps {
+  /** Current scene — in the Mataf / Haram the reset button reads as a
+   *  "return to the Kaaba" button instead of a generic reset. */
+  scene: UmrahSceneId;
   guidedCamera: boolean;
   onToggleGuidedCamera: () => void;
   onResetView: () => void;
@@ -12,12 +17,14 @@ interface DesktopControlsProps {
 }
 
 export default function DesktopControls({
+  scene,
   guidedCamera,
   onToggleGuidedCamera,
   onResetView,
   muted,
   onToggleMute,
 }: DesktopControlsProps) {
+  const resetLabel = scene === 'mataf' || scene === 'haram' ? 'কাবার দিকে ফিরুন' : 'শুরুতে ফিরুন';
   return (
     <div className="pointer-events-none absolute inset-0 hidden [@media(pointer:fine)]:block">
       <div className="pointer-events-auto absolute left-3 top-3 max-w-[240px] rounded-xl bg-black/55 px-3 py-2 text-[12px] leading-5 text-white backdrop-blur-sm">
@@ -41,7 +48,7 @@ export default function DesktopControls({
           onClick={onResetView}
           className="rounded-full bg-black/55 px-4 py-2 text-[13px] font-semibold text-white backdrop-blur-sm"
         >
-          শুরুতে ফিরুন
+          {resetLabel}
         </button>
         <button
           type="button"

@@ -55,17 +55,23 @@ const GUIDE_SPEED_M_S = 1.4;
 const REDUCED_GUIDE_SPEED_M_S = 0.9;
 const PITCH_LIMIT_RAD = 0.9;
 
-const START_POSITIONS: Record<UmrahSceneId, { x: number; z: number; yaw: number }> = {
-  // Mataf: at the Black Stone alignment, facing the Kaaba (west). The Kaaba
-  // must be visible as the central landmark the moment the scene opens.
-  mataf: { x: MATAF_RADIUS_M, z: 0, yaw: Math.PI / 2 },
+const START_POSITIONS: Record<
+  UmrahSceneId,
+  { x: number; z: number; yaw: number; pitch: number }
+> = {
+  // Mataf: outside the Tawaf circle (radius 24), at the Black Stone
+  // alignment, facing the Kaaba (west) with the camera pitched up so the
+  // whole Kaaba — gold band and door — fits the frame at the start. The
+  // guided walk then eases the pilgrim onto the 16 m Tawaf circle.
+  mataf: { x: 24, z: 0, yaw: Math.PI / 2, pitch: 0.18 },
   // Masaa: at Safa, facing Marwah.
-  masaa: { x: 0, z: -56, yaw: Math.PI },
-  // Haram plaza: south of the Kaaba, facing it.
-  haram: { x: 0, z: 55, yaw: 0 },
+  masaa: { x: 0, z: -56, yaw: Math.PI, pitch: 0 },
+  // Haram plaza: south of the Kaaba, facing it, pitched up slightly so
+  // the whole Kaaba is in frame from 55 m away.
+  haram: { x: 0, z: 55, yaw: 0, pitch: 0.06 },
   // Dioramas: facing the platform from the south.
-  miqat: { x: 0, z: 7, yaw: 0 },
-  halq: { x: 0, z: 7, yaw: 0 },
+  miqat: { x: 0, z: 7, yaw: 0, pitch: 0 },
+  halq: { x: 0, z: 7, yaw: 0, pitch: 0 },
 };
 
 interface PilgrimControllerProps {
@@ -154,7 +160,7 @@ export default function PilgrimController({
     const start = START_POSITIONS[scene];
     posRef.current = { x: start.x, z: start.z };
     yawRef.current = start.yaw;
-    pitchRef.current = 0;
+    pitchRef.current = start.pitch;
     lookOffsetRef.current = 0;
     tawafRef.current = createTawafTracker();
     saiRef.current = createSaiTracker();
@@ -272,18 +278,36 @@ export default function PilgrimController({
         const lookDx = tx / 2 - pos.x;
         const lookDz = tz / 2 - pos.z;
         yawRef.current = Math.atan2(-lookDx, -lookDz);
+        // Pitch up towards the Kaaba's mid-height so the gold band and
+        // door stay in frame instead of only the black lower wall.
+        const dist = Math.hypot(pos.x, pos.z);
+        const targetPitch = clamp(Math.atan2(4.5, dist), 0.05, 0.38);
+        pitchRef.current += (targetPitch - pitchRef.current) * Math.min(1, dt * 2);
       } else if (scene === 'masaa') {
         const target = nextSaiTarget(saiLegs) === 'marwah' ? SAI_CORRIDOR.marwah : SAI_CORRIDOR.safa;
-        stepTowards(pos, 0, target.z + (target.z > 0 ? -3 : 3), guideSpeed * dt);
+        // Stop 4 m short of the end mound — exactly at the route tracker's
+        // end-capture distance (SAI_END_CAPTURE_M), so the leg still counts
+        // while the stepped mound, the gold end ring and the landmark
+        // marker stay in frame instead of the camera ending nose-to-wall
+        // with the mound.
+        stepTowards(pos, 0, target.z + (target.z > 0 ? -4 : 4), guideSpeed * dt);
         yawRef.current = target.z > 0 ? Math.PI : 0;
       } else if (scene === 'haram') {
         // Walk gently towards the Mataf edge, then stand and look.
         const before = Math.hypot(pos.x, pos.z);
         stepTowards(pos, 0, 20, guideSpeed * dt);
         if (Math.hypot(pos.x, pos.z) < before) yawRef.current = 0;
+        // Keep the Kaaba centred vertically while approaching it.
+        const dist = Math.hypot(pos.x, pos.z);
+        const targetPitch = clamp(Math.atan2(4.5, dist), 0.02, 0.3);
+        pitchRef.current += (targetPitch - pitchRef.current) * Math.min(1, dt * 2);
       } else if (!reducedMotion) {
-        // Dioramas: slow panoramic pan.
-        yawRef.current += 0.05 * dt;
+        // Dioramas: slow panoramic sweep that swings back and forth around
+        // the start view, so the camera keeps showing the diorama instead
+        // of rotating away to empty ground behind it.
+        const t = state.clock.elapsedTime;
+        yawRef.current =
+          START_POSITIONS[scene].yaw + 0.45 * Math.sin(t * 0.12);
       }
     } else {
       const keys = keysRef.current;

@@ -11,19 +11,21 @@ import CrowdSystem from './CrowdSystem';
 interface MatafSceneProps {
   quality: 'low' | 'medium' | 'high';
   reducedMotion: boolean;
+  tawafCircuits: number;
   onLandmarkSelect: (landmarkId: string) => void;
 }
 
 export default function MatafScene({
   quality,
   reducedMotion,
+  tawafCircuits,
   onLandmarkSelect,
 }: MatafSceneProps) {
   return (
     <group>
       <HaramArchitecture quality={quality} />
       <KaabaModel />
-      <MatafRoute />
+      <MatafRoute circuits={tawafCircuits} />
       <LandmarkHotspots
         scene="mataf"
         reducedMotion={reducedMotion}
