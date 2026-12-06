@@ -1,0 +1,102 @@
+// Umrah Journey — route geometry shared by the 2D map, the 3D scenes and
+// the unit tests, so all three can never disagree about direction or counts.
+//
+// Coordinate convention (top view, Kaaba centre = origin, north up):
+//   x = east, z = south, angles measured with atan2(z, x).
+//   A Tawaf circuit is COUNTER-CLOCKWISE as seen from above (north up).
+//   From the Black Stone (east side) that means heading NORTH first, with
+//   the Kaaba on the pilgrim's LEFT. In this convention (z = south) that is
+//   a DECREASING angle: 0 -> -2π. The 3D Mataf scene MUST move the pilgrim
+//   through MATAF_WAYPOINTS in order.
+
+export interface Waypoint {
+  x: number;
+  z: number;
+  /** Radians, atan2(z, x). Monotonically increasing along the route. */
+  angle: number;
+  labelBn?: string;
+}
+
+/** Tawaf route: 12 waypoints on a circle of radius 16 m around the Kaaba
+ *  centre. Kaaba footprint is ~13.1 x 11.0 m (half-diagonal ~8.6 m), so a
+ *  16 m radius keeps the pilgrim outside the walls with a clear margin, and
+ *  keeps the required clearance from the Hijr Ismail wall on the north-west
+ *  side (see the Hijr test). */
+export const MATAF_RADIUS_M = 16;
+export const MATAF_WAYPOINT_COUNT = 12;
+
+function waypoint(angle: number, radius: number): Waypoint {
+  return {
+    x: Number((radius * Math.cos(angle)).toFixed(3)),
+    z: Number((radius * Math.sin(angle)).toFixed(3)),
+    angle: Number(angle.toFixed(4)),
+  };
+}
+
+export const MATAF_WAYPOINTS: Waypoint[] = Array.from(
+  { length: MATAF_WAYPOINT_COUNT },
+  (_, i) => waypoint(-(i / MATAF_WAYPOINT_COUNT) * Math.PI * 2, MATAF_RADIUS_M),
+);
+
+/** Black Stone alignment: the start/finish line of every circuit, at angle 0
+ *  (east side). A circuit is counted ONLY when the pilgrim returns here after
+ *  passing all waypoints in order. */
+export const BLACK_STONE_ALIGNMENT: Waypoint = { ...MATAF_WAYPOINTS[0], labelBn: 'হাজরে আসওয়াদ' };
+
+/** Hijr Ismail: a low semi-circular wall on the north-west side of the Kaaba.
+ *  Its centre is offset from the Kaaba centre; the Tawaf route MUST pass
+ *  outside it — never through it as a shortcut. */
+export const HIJR_ISMAIL = {
+  /** Centre of the Hijr arc, metres from Kaaba centre. */
+  centre: { x: -5.5, z: -7.5 },
+  /** Outer radius of the Hijr wall, metres. */
+  radiusM: 4.5,
+  /** Minimum clearance the route must keep from the Hijr centre. */
+  minRouteClearanceM: 6.5,
+};
+
+/** Maqam Ibrahim marker position (east of the Kaaba, inside the Mataf). */
+export const MAQAM_IBRAHIM = { x: 8.5, z: 2.5 };
+
+/** Rukn al-Yamani (Yemeni Corner) — south-west corner of the Kaaba. */
+export const RUKN_YAMANI = { x: -5.5, z: 5.5 };
+
+/** Sa'i corridor: Safa at z = -60, Marwah at z = +60, straight corridor
+ *  along x = 0. One-way legs alternate; leg 1 Safa -> Marwah, leg 7 ends at
+ *  Marwah. Green-marker section (men's brisk-walk zone) is the middle third. */
+export const SAI_CORRIDOR = {
+  lengthM: 120,
+  widthM: 20,
+  safa: { x: 0, z: -60 },
+  marwah: { x: 0, z: 60 },
+  /** Green-marker section: z from -20 to +20 (middle third of the corridor). */
+  greenMarkers: { fromZ: -20, toZ: 20 },
+};
+
+export const SAI_TOTAL_LEGS = 7;
+export const TAWAF_TOTAL_CIRCUITS = 7;
+
+/** Returns true when the waypoint angles decrease monotonically (counter-
+ *  clockwise as seen from above, north up, in the x=east / z=south
+ *  convention). A genuine CCW step is a small negative delta. Used by tests
+ *  and by the 3D scene to validate the route direction. */
+export function isCounterClockwise(angles: number[]): boolean {
+  if (angles.length < 3) return false;
+  let prev = angles[0];
+  for (let i = 1; i < angles.length; i++) {
+    let delta = angles[i] - prev;
+    // Normalise to (-π, π]; a genuine CCW step is a small negative delta.
+    while (delta <= -Math.PI) delta += Math.PI * 2;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    if (delta >= 0) return false;
+    prev = angles[i];
+  }
+  return true;
+}
+
+/** Shortest distance from a point to the Hijr Ismail centre. */
+export function distanceToHijr(x: number, z: number): number {
+  const dx = x - HIJR_ISMAIL.centre.x;
+  const dz = z - HIJR_ISMAIL.centre.z;
+  return Math.sqrt(dx * dx + dz * dz);
+}

@@ -24,6 +24,7 @@ const VALID_SCREENS: Screen[] = [
   'quran-journey', 'khatm-setup', 'nazera-setup', 'recite',
   'quran-hub', 'quran-topics', 'topic-detail', 'important-detail',
   'sunnah-life', 'sunnah-life-areas', 'sunnah-life-area-detail', 'sunnah-practice-detail',
+  'umrah',
   'profile',
 ];
 

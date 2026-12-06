@@ -49,6 +49,7 @@ const SCREEN_SECTION: Record<Screen, NavSection> = {
   'sunnah-life-areas': 'knowledge',
   'sunnah-life-area-detail': 'knowledge',
   'sunnah-practice-detail': 'knowledge',
+  umrah: 'knowledge',
 
   profile: 'profile',
 };

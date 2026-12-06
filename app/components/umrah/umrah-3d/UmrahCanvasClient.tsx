@@ -1,0 +1,149 @@
+// UmrahCanvasClient — the entry point for the Umrah 3D journey. Another
+// agent's UI calls this component with UmrahCanvasProps; the interface below
+// is the contract and must not change.
+//
+// - Renders the <Canvas> (WebGL). If WebGL is unavailable or the context is
+//   lost, onLoadError is called and the UI layer shows its fallback.
+// - dpr and shadows follow `quality`; reducedMotion slows movement and
+//   stills the crowd and hotspot pulses.
+// - `tawafCircuits` is part of the contract for the UI's progress display;
+//   the 3D layer itself never changes counters — it only reports completed
+//   circuits / legs through the callbacks, and the UI updates progress
+//   through the progress engine.
+'use client';
+
+import { Component, Suspense, useRef, useState, type ReactNode } from 'react';
+import { Canvas } from '@react-three/fiber';
+import type { UmrahSceneId } from '../../../lib/umrah/types';
+import UmrahSceneRouter from './UmrahSceneRouter';
+import PilgrimController, { createMovementInput } from './PilgrimController';
+import DesktopControls from './DesktopControls';
+import TouchControls from './TouchControls';
+import SceneAudio from './SceneAudio';
+
+export interface UmrahCanvasProps {
+  scene: UmrahSceneId; mode: 'guided' | 'free';
+  tawafCircuits: number; saiLegs: number;
+  onTawafCircuitComplete: () => void;
+  onSaiLegComplete: (from: 'safa' | 'marwah') => void;
+  onLandmarkSelect: (landmarkId: string) => void;
+  quality: 'low' | 'medium' | 'high';
+  reducedMotion: boolean;
+  onLoadError: (message: string) => void;
+}
+
+class CanvasErrorBoundary extends Component<
+  { onLoadError: (message: string) => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    this.props.onLoadError(`3D দৃশ্য লোড করা যায়নি: ${error.message}`);
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
+export default function UmrahCanvasClient({
+  scene,
+  mode,
+  saiLegs,
+  onTawafCircuitComplete,
+  onSaiLegComplete,
+  onLandmarkSelect,
+  quality,
+  reducedMotion,
+  onLoadError,
+}: UmrahCanvasProps) {
+  const movementInputRef = useRef(createMovementInput());
+  const [resetSignal, setResetSignal] = useState(0);
+  // Guided camera defaults to the mode prop; the in-canvas toggle overrides
+  // it locally until the mode prop changes the default again.
+  const [guidedOverride, setGuidedOverride] = useState<boolean | null>(null);
+  const guidedCamera = guidedOverride ?? mode === 'guided';
+  // Ambient-audio state only — SceneAudio plays nothing in this prototype.
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(0.6);
+
+  const dpr: [number, number] =
+    quality === 'low' ? [1, 1] : quality === 'medium' ? [1, 1.5] : [1, 2];
+
+  return (
+    <div
+      className="relative h-full w-full overflow-hidden bg-[#0e1a24]"
+      style={{ touchAction: 'none' }}
+    >
+      <CanvasErrorBoundary onLoadError={onLoadError}>
+        <Canvas
+          dpr={dpr}
+          shadows={quality === 'high' ? 'soft' : quality === 'medium'}
+          camera={{ fov: 55, near: 0.1, far: 600, position: [16, 1.7, 0] }}
+          gl={{ antialias: quality !== 'low', powerPreference: 'high-performance' }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener('webglcontextlost', (e) => {
+              e.preventDefault();
+              onLoadError('WebGL context হারিয়ে গেছে — পৃষ্ঠাটি রিফ্রেশ করুন।');
+            });
+          }}
+        >
+          <Suspense fallback={null}>
+            <UmrahSceneRouter
+              scene={scene}
+              quality={quality}
+              reducedMotion={reducedMotion}
+              saiLegs={saiLegs}
+              onLandmarkSelect={onLandmarkSelect}
+            />
+            <PilgrimController
+              scene={scene}
+              autoGuide={guidedCamera}
+              reducedMotion={reducedMotion}
+              movementInput={movementInputRef}
+              resetSignal={resetSignal}
+              saiLegs={saiLegs}
+              onTawafCircuitComplete={onTawafCircuitComplete}
+              onSaiLegComplete={onSaiLegComplete}
+            />
+          </Suspense>
+        </Canvas>
+      </CanvasErrorBoundary>
+
+      <DesktopControls
+        guidedCamera={guidedCamera}
+        onToggleGuidedCamera={() => setGuidedOverride(!guidedCamera)}
+        onResetView={() => setResetSignal((s) => s + 1)}
+        muted={muted}
+        onToggleMute={() => setMuted((m) => !m)}
+      />
+      <TouchControls
+        onMove={(x, y) => {
+          movementInputRef.current.moveX = x;
+          movementInputRef.current.moveY = y;
+        }}
+        onRelease={() => {
+          movementInputRef.current.moveX = 0;
+          movementInputRef.current.moveY = 0;
+        }}
+        guidedCamera={guidedCamera}
+        onToggleGuidedCamera={() => setGuidedOverride(!guidedCamera)}
+        onResetView={() => setResetSignal((s) => s + 1)}
+        muted={muted}
+        onToggleMute={() => setMuted((m) => !m)}
+      />
+      <SceneAudio
+        muted={muted}
+        volume={volume}
+        onMutedChange={setMuted}
+        onVolumeChange={setVolume}
+      />
+    </div>
+  );
+}

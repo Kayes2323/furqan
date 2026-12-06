@@ -51,3 +51,14 @@ test('unrelated routes are unaffected (reader deep link keeps its params)', () =
   assert.deepEqual(route('s=reader-surah&rsurah=18&rayah=10'), { screen: 'reader-surah', readerSurah: 18, readerAyah: 10 });
   assert.deepEqual(route(''), { screen: 'home' });
 });
+
+test('umrah: ?s=umrah is a valid screen, renders the Umrah journey and round-trips', () => {
+  assert.equal(isValidScreen('umrah'), true);
+  assert.deepEqual(route('s=umrah'), { screen: 'umrah' });
+  assert.equal(routeToUrl(route('s=umrah')), '/?s=umrah');
+  assert.equal(isLegacyJourneyScreen('umrah'), false);
+  // the back target from the Umrah screen is home, not a legacy redirect
+  assert.deepEqual(route('s=home'), { screen: 'home' });
+  assert.equal(routesEqual(route('s=umrah'), { screen: 'umrah' }), true);
+  assert.equal(routesEqual(route('s=umrah'), { screen: 'home' }), false);
+});

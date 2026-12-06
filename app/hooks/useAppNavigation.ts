@@ -208,6 +208,10 @@ export function useAppNavigation(scrollContainerRef?: RefObject<HTMLElement | nu
     [navigate],
   );
 
+  const openUmrah = useCallback(() => {
+    navigate({ screen: 'umrah' });
+  }, [navigate]);
+
   return {
     route,
     screen: route.screen,
@@ -249,5 +253,6 @@ export function useAppNavigation(scrollContainerRef?: RefObject<HTMLElement | nu
     openSunnahLifeAreas,
     openSunnahLifeAreaDetail,
     openSunnahPracticeDetail,
+    openUmrah,
   };
 }

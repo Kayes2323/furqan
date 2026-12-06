@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   BookOpen, BookMarked, Route, FlaskConical, Sparkles, Bookmark, Compass,
   ShieldCheck, LayoutGrid, Scroll, Sun, CalendarCheck, ChevronRight, ArrowRight,
+  Landmark,
 } from 'lucide-react';
 import type { Screen } from '../types';
 import { getDailyAyah } from '../lib/daily-ayah';
@@ -49,6 +50,7 @@ const SECTIONS: HomeSection[] = [
       { icon: FlaskConical, title: 'গবেষণা', sub: 'বিজ্ঞান থেকে দর্শন — ৬টি বিষয়', screen: 'research' },
       { icon: Scroll, title: 'সীরাত', sub: 'নবীজির (ﷺ) জীবনী', screen: 'sirah' },
       { icon: Sun, title: 'সুন্নাহ জীবন', sub: 'প্রতিদিনের সুন্নাহ অনুশীলন', screen: 'sunnah-life' },
+      { icon: Landmark, title: 'উমরাহ যাত্রা', sub: 'তাওয়াফ ও সাঈ শিখুন — হেঁটে', screen: 'umrah' },
     ],
   },
   {

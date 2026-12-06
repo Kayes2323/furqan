@@ -27,6 +27,7 @@ export type Screen =
   | 'sunnah-life-areas'
   | 'sunnah-life-area-detail'
   | 'sunnah-practice-detail'
+  | 'umrah'
   | 'profile';
 
 export interface Surah {

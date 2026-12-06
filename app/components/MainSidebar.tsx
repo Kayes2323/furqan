@@ -40,7 +40,8 @@ export default function MainSidebar({ current, onNavigate }: Props) {
     current === 'sunnah-life' ||
     current === 'sunnah-life-areas' ||
     current === 'sunnah-life-area-detail' ||
-    current === 'sunnah-practice-detail';
+    current === 'sunnah-practice-detail' ||
+    current === 'umrah';
 
   return (
     <nav

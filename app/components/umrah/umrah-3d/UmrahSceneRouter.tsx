@@ -1,0 +1,55 @@
+// UmrahSceneRouter — switches the 3D scene by UmrahSceneId. The pilgrim
+// controller lives outside the router (in UmrahCanvasClient) so first-person
+// state survives a scene change; the controller resets itself to the new
+// scene's start position.
+'use client';
+
+import type { UmrahSceneId } from '../../../lib/umrah/types';
+import { nextSaiTarget } from '../../../lib/umrah/route-tracking';
+import MiqatScene from './MiqatScene';
+import HaramArrivalScene from './HaramArrivalScene';
+import MatafScene from './MatafScene';
+import MasaaScene from './MasaaScene';
+import HalqScene from './HalqScene';
+
+interface UmrahSceneRouterProps {
+  scene: UmrahSceneId;
+  quality: 'low' | 'medium' | 'high';
+  reducedMotion: boolean;
+  saiLegs: number;
+  onLandmarkSelect: (landmarkId: string) => void;
+}
+
+export default function UmrahSceneRouter({
+  scene,
+  quality,
+  reducedMotion,
+  saiLegs,
+  onLandmarkSelect,
+}: UmrahSceneRouterProps) {
+  switch (scene) {
+    case 'miqat':
+      return <MiqatScene quality={quality} />;
+    case 'haram':
+      return <HaramArrivalScene quality={quality} reducedMotion={reducedMotion} />;
+    case 'mataf':
+      return (
+        <MatafScene
+          quality={quality}
+          reducedMotion={reducedMotion}
+          onLandmarkSelect={onLandmarkSelect}
+        />
+      );
+    case 'masaa':
+      return (
+        <MasaaScene
+          quality={quality}
+          reducedMotion={reducedMotion}
+          heading={nextSaiTarget(saiLegs) === 'marwah' ? 'toMarwah' : 'toSafa'}
+          onLandmarkSelect={onLandmarkSelect}
+        />
+      );
+    case 'halq':
+      return <HalqScene quality={quality} />;
+  }
+}

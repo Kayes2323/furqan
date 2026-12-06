@@ -29,6 +29,7 @@ import SunnahLifeTodayScreen from './components/SunnahLifeTodayScreen';
 import SunnahLifeAreasScreen from './components/SunnahLifeAreasScreen';
 import SunnahLifeAreaDetailScreen from './components/SunnahLifeAreaDetailScreen';
 import SunnahPracticeDetailScreen from './components/SunnahPracticeDetailScreen';
+import UmrahJourneyScreen from './components/umrah/UmrahJourneyScreen';
 import ProfileScreen from './components/ProfileScreen';
 import BottomNav from './components/BottomNav';
 import MainSidebar from './components/MainSidebar';
@@ -243,6 +244,7 @@ function AppShell() {
         {screen === 'sunnah-practice-detail' && (
           <SunnahPracticeDetailScreen practiceId={practiceId} onBack={back} />
         )}
+        {screen === 'umrah' && <UmrahJourneyScreen onBack={back} />}
         {screen === 'profile' && <ProfileScreen />}
     </>
   );

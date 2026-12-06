@@ -240,6 +240,52 @@ const DESKTOP = { width: 1280, height: 800 };
   await ctx.close();
 }
 
+// ── Umrah Journey: home card → landing → one stage → persistence ──────
+{
+  const { ctx, page } = await open(browser, { viewport: MOBILE });
+  await page.goto(`${BASE}/?s=home`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(2500);
+  await check('home card opens the Umrah landing with both disclaimers', async () => {
+    await page.getByText('তাওয়াফ ও সাঈ শিখুন — হেঁটে', { exact: true }).click();
+    await page.waitForFunction(() => location.search.includes('s=umrah'));
+    assert.ok(await page.getByText('উমরাহ যাত্রা', { exact: true }).first().count());
+    assert.ok(await page.getByText('বাস্তব উমরাহর বিকল্প নয়').count());
+    assert.ok(await page.getByText('আলেমের রিভিউ অপেক্ষমাণ').count());
+    assert.ok(await page.getByRole('button', { name: 'যাত্রা শুরু করো' }).count());
+    assert.ok(await noHScroll(page));
+  });
+  await check('guided start lists 14 stages; first stage shows its four questions', async () => {
+    await click(page, 'যাত্রা শুরু করো');
+    assert.ok(await page.getByText('উমরাহর ধাপসমূহ').count());
+    await page.getByRole('button', { name: 'মিকাতের আগের প্রস্তুতি' }).first().click();
+    await page.waitForTimeout(300);
+    assert.ok(await page.getByText('আপনি এখন কোথায়?').count());
+    assert.ok(await page.getByText('এখানে কী করবেন?').count());
+    assert.ok(await page.getByText('এখানে কী পড়বেন?').count());
+    assert.ok(await page.getByText('দলিল ও সূত্র').count());
+    assert.ok(await page.getByRole('button', { name: 'বুঝেছি — পরের ধাপে যান' }).count());
+    assert.ok(await noHScroll(page));
+  });
+  await check('explicit "বুঝেছি" completes the stage (walking alone never does)', async () => {
+    await click(page, 'বুঝেছি — পরের ধাপে যান');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('furqan_umrah_progress_v1') || 'null'));
+    assert.ok(saved, 'progress saved');
+    assert.deepEqual(saved.completedLessons, ['preparation']);
+    assert.equal(saved.lastStageId, 'preparation');
+    // guided mode advanced to the next stage instead of staying put
+    assert.ok(await page.getByText('মিকাত', { exact: true }).count());
+  });
+  await check('progress survives a full reload and offers resume', async () => {
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForTimeout(2500);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('furqan_umrah_progress_v1') || 'null'));
+    assert.deepEqual(saved.completedLessons, ['preparation']);
+    assert.ok(await page.getByRole('button', { name: 'যেখানে ছিলেন' }).count());
+    assert.ok(await page.getByText('বাস্তব উমরাহর বিকল্প নয়').count());
+  });
+  await ctx.close();
+}
+
 await browser.close();
 
 const failed = results.filter(([s]) => s === 'FAIL');
