@@ -62,16 +62,21 @@ export const MAQAM_IBRAHIM = { x: 8.5, z: 2.5 };
  *  (half-extents 6.43 x 5.515 m). */
 export const RUKN_YAMANI = { x: -6.43, z: 5.515 };
 
-/** Sa'i corridor: Safa at z = -60, Marwah at z = +60, straight corridor
+/** Sa'i corridor: Safa at z = -90, Marwah at z = +90, straight corridor
  *  along x = 0. One-way legs alternate; leg 1 Safa -> Marwah, leg 7 ends at
- *  Marwah. Green-marker section (men's brisk-walk zone) is the middle third. */
+ *  Marwah. Green-marker section (men's brisk-walk zone) is the middle third.
+ *  The real Masaa is about 395 m; this is a compressed 180 m learning
+ *  model (v5: lengthened from 120 m — a 50% longer walk, still practical
+ *  for a lesson; the guided camera covers a leg in ~2 minutes). Route
+ *  data, counters and tests all read these values, never a hard-coded
+ *  length, so the scenes, the 2D map and the trackers stay in agreement. */
 export const SAI_CORRIDOR = {
-  lengthM: 120,
+  lengthM: 180,
   widthM: 20,
-  safa: { x: 0, z: -60 },
-  marwah: { x: 0, z: 60 },
-  /** Green-marker section: z from -20 to +20 (middle third of the corridor). */
-  greenMarkers: { fromZ: -20, toZ: 20 },
+  safa: { x: 0, z: -90 },
+  marwah: { x: 0, z: 90 },
+  /** Green-marker section: z from -30 to +30 (middle third of the corridor). */
+  greenMarkers: { fromZ: -30, toZ: 30 },
 };
 
 export const SAI_TOTAL_LEGS = 7;

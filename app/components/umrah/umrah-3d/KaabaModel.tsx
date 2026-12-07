@@ -27,6 +27,8 @@ import {
   makeHizamTexture,
   makeKiswahTexture,
   makeKiswahBumpTexture,
+  makeKiswahRoughnessTexture,
+  makeKiswahNormalTexture,
   makeKardashiyyatTexture,
   makeSitaraTexture,
   makeGoldDoorTexture,
@@ -87,6 +89,8 @@ export default function KaabaModel() {
   const hijrThetaStart = Math.atan2(-5.5, -7.5) - Math.PI / 2;
   const kiswahTexture = useMemo(() => makeKiswahTexture(), []);
   const kiswahBump = useMemo(() => makeKiswahBumpTexture(), []);
+  const kiswahRoughness = useMemo(() => makeKiswahRoughnessTexture(), []);
+  const kiswahNormal = useMemo(() => makeKiswahNormalTexture(), []);
   const hizamTexture = useMemo(() => makeHizamTexture(), []);
   const kardashiyyatTexture = useMemo(() => makeKardashiyyatTexture(), []);
   const sitaraTexture = useMemo(() => makeSitaraTexture(), []);
@@ -118,20 +122,28 @@ export default function KaabaModel() {
 
       {/* Kiswah — black silk box, 12.86 (x) x 11.03 (z), 13.1 m high.
           47 cloth pieces (98 cm each) with a woven jacquard lattice and
-          fold shading; silk sheen + bump so light catches the cloth's
-          waves. The texture carries the colour, so the material colour
-          stays white (a dark colour would multiply the map to pure black). */}
+          fold shading; v5 adds a baked-fold normal map and a roughness
+          map (fold crests shinier, troughs and seams rougher) plus silk
+          sheen and anisotropy, so the cloth reads as draped satin rather
+          than a flat black box. The texture carries the colour, so the
+          material colour stays white (a dark colour would multiply the
+          map to pure black). */}
       <mesh position={[0, 0.3 + KAABA_HEIGHT_M / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[12.86, KAABA_HEIGHT_M, 11.03]} />
         <meshPhysicalMaterial
           map={kiswahTexture}
           bumpMap={kiswahBump}
           bumpScale={0.6}
-          roughness={0.55}
+          roughnessMap={kiswahRoughness}
+          roughness={1}
+          normalMap={kiswahNormal}
+          normalScale={[0.25, 0.25]}
           metalness={0.05}
-          sheen={0.3}
-          sheenRoughness={0.6}
-          sheenColor="#5a5a5a"
+          sheen={0.25}
+          sheenRoughness={0.55}
+          sheenColor="#1c1c1c"
+          anisotropy={0.5}
+          envMapIntensity={0.35}
         />
       </mesh>
 
@@ -197,10 +209,14 @@ export default function KaabaModel() {
             The door handles sit beneath it, as in reality. */}
         <mesh position={[0.14, SITARA_BOTTOM_Y_M + SITARA.heightM / 2, 0]} castShadow>
           <boxGeometry args={[0.1, SITARA.heightM, SITARA.widthM]} />
-          <meshStandardMaterial
+          <meshPhysicalMaterial
             map={sitaraTexture}
             roughness={0.5}
             metalness={0.15}
+            sheen={0.4}
+            sheenRoughness={0.6}
+            sheenColor="#4a3a10"
+            envMapIntensity={0.7}
           />
         </mesh>
         {/* Low marble steps up to the raised sill. */}

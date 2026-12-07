@@ -14,6 +14,7 @@
 
 import { Component, Suspense, useRef, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { Environment, Lightformer } from '@react-three/drei';
 import type { UmrahSceneId } from '../../../lib/umrah/types';
 import UmrahSceneRouter from './UmrahSceneRouter';
 import PilgrimController, { createMovementInput } from './PilgrimController';
@@ -135,6 +136,41 @@ export default function UmrahCanvasClient({
             <fog attach="fog" args={backdrop.fog} />
           )}
           <Suspense fallback={null}>
+            {/* Procedural environment map (v5): a small PMREM scene built
+                from Lightformers — warm sun, cool sky, pale marble bounce
+                — so gold and silk get real reflections instead of the flat
+                emissive hacks they needed before. No HDR file is
+                downloaded; the env renders once (frames={1}). */}
+            <Environment resolution={256} frames={1} environmentIntensity={0.45}>
+              <Lightformer
+                form="rect"
+                intensity={1.6}
+                position={[0, 5, -9]}
+                scale={[10, 10, 1]}
+                color="#fff2d8"
+              />
+              <Lightformer
+                form="rect"
+                intensity={1}
+                position={[-5, 1, -1]}
+                scale={[8, 2, 1]}
+                color="#cfe0ea"
+              />
+              <Lightformer
+                form="rect"
+                intensity={0.8}
+                position={[5, 1, 1]}
+                scale={[8, 2, 1]}
+                color="#e8e2d4"
+              />
+              <Lightformer
+                form="circle"
+                intensity={1.2}
+                position={[0, -5, 0]}
+                scale={[6, 6, 1]}
+                color="#d8d2c2"
+              />
+            </Environment>
             <UmrahSceneRouter
               scene={scene}
               quality={quality}

@@ -9,7 +9,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { MATAF_RADIUS_M } from '../../../lib/umrah/umrah-route-data';
+import { MATAF_RADIUS_M, SAI_CORRIDOR } from '../../../lib/umrah/umrah-route-data';
 
 type CrowdScene = 'mataf' | 'masaa' | 'haram';
 
@@ -73,7 +73,7 @@ function buildPilgrims(scene: CrowdScene, count: number): Pilgrim[] {
         angle: 0,
         radius: (rand() - 0.5) * 16,
         speed: 0.7 + rand() * 0.5,
-        z: -58 + rand() * 116,
+        z: SAI_CORRIDOR.safa.z + 2 + rand() * (SAI_CORRIDOR.lengthM - 4),
         dir: rand() > 0.5 ? 1 : -1,
         female,
         cloth,
@@ -175,11 +175,11 @@ export default function CrowdSystem({ scene, quality, reducedMotion }: CrowdSyst
       if (scene === 'masaa') {
         // Walk speed breathes a little — nobody walks like a metronome.
         p.z += p.dir * p.speed * (1 + 0.15 * Math.sin(t * 0.11 + p.phase)) * dt;
-        if (p.z > 58) {
-          p.z = 58;
+        if (p.z > SAI_CORRIDOR.marwah.z - 2) {
+          p.z = SAI_CORRIDOR.marwah.z - 2;
           p.dir = -1;
-        } else if (p.z < -58) {
-          p.z = -58;
+        } else if (p.z < SAI_CORRIDOR.safa.z + 2) {
+          p.z = SAI_CORRIDOR.safa.z + 2;
           p.dir = 1;
         }
       } else {

@@ -64,8 +64,8 @@ const START_POSITIONS: Record<
   // whole Kaaba — gold band and door — fits the frame at the start. The
   // guided walk then eases the pilgrim onto the 16 m Tawaf circle.
   mataf: { x: 24, z: 0, yaw: Math.PI / 2, pitch: 0.18 },
-  // Masaa: at Safa, facing Marwah.
-  masaa: { x: 0, z: -56, yaw: Math.PI, pitch: 0 },
+  // Masaa: at Safa, facing Marwah (4 m inside the Safa end).
+  masaa: { x: 0, z: SAI_CORRIDOR.safa.z + 4, yaw: Math.PI, pitch: 0 },
   // Haram plaza: south of the Kaaba, facing it, pitched up slightly so
   // the whole Kaaba is in frame from 55 m away.
   haram: { x: 0, z: 55, yaw: 0, pitch: 0.06 },

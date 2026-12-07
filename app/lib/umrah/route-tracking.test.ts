@@ -151,3 +151,32 @@ test('nextSaiTarget alternates Marwah / Safa by legs completed', () => {
   assert.equal(nextSaiTarget(1), 'safa');
   assert.equal(nextSaiTarget(6), 'marwah');
 });
+
+test('Sa’i corridor geometry (v5): 180 m long, ends symmetric, green markers the middle third', () => {
+  // Compressed learning model: real Masaa ~395 m, model 180 m (v5: up
+  // from 120 m). The scenes, the 2D map, the trackers and the crowd all
+  // read these values, so a change here must stay self-consistent.
+  assert.equal(SAI_CORRIDOR.lengthM, 180);
+  assert.equal(SAI_CORRIDOR.widthM, 20);
+  assert.equal(SAI_CORRIDOR.safa.z, -90);
+  assert.equal(SAI_CORRIDOR.marwah.z, 90);
+  assert.equal(
+    SAI_CORRIDOR.marwah.z - SAI_CORRIDOR.safa.z,
+    SAI_CORRIDOR.lengthM,
+    'ends must be exactly one corridor length apart',
+  );
+  assert.equal(
+    SAI_CORRIDOR.safa.z + SAI_CORRIDOR.marwah.z,
+    0,
+    'corridor must be centred on the origin',
+  );
+  const { fromZ, toZ } = SAI_CORRIDOR.greenMarkers;
+  assert.equal(fromZ, -30);
+  assert.equal(toZ, 30);
+  assert.equal(
+    toZ - fromZ,
+    SAI_CORRIDOR.lengthM / 3,
+    'green-marker zone is the middle third',
+  );
+  assert.equal(fromZ + toZ, 0, 'green-marker zone must be centred');
+});

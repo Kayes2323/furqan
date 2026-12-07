@@ -109,15 +109,16 @@ function MatafSvg({ selectedLandmarkId, onLandmarkSelect, tawafCircuits }: {
   );
 }
 
-/** Masaa SVG: corridor along z, Safa at the top (z = -60), Marwah at the
- *  bottom (z = +60). Green-marker section is the middle third. */
+/** Masaa SVG: corridor along z, Safa at the top, Marwah at the bottom.
+ *  Green-marker section is the middle third. Scale fits the 180 m
+ *  corridor (z ±90) inside the 400 px viewBox. */
 function MasaaSvg({ selectedLandmarkId, onLandmarkSelect, saiLegs }: {
   selectedLandmarkId?: string | null;
   onLandmarkSelect: (id: string) => void;
   saiLegs: number;
 }) {
   const marks = landmarksForScene('masaa');
-  const y = (z: number) => 200 + z * 2.5; // z -60..60 -> y 50..350
+  const y = (z: number) => 200 + z * 1.9; // z -90..90 -> y 29..371
   const legDots = Array.from({ length: SAI_TOTAL_LEGS }, (_, i) => i < saiLegs);
 
   return (

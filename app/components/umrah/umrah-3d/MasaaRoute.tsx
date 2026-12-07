@@ -1,5 +1,5 @@
 // MasaaRoute — the visible Sa'i path in the corridor: a centre line, the
-// green-marker section (z -20..+20, the middle third), direction arrows
+// green-marker section (z -30..+30, the middle third), direction arrows
 // pointing towards the end of the current leg, and gold markers at Safa
 // and Marwah.
 'use client';
@@ -32,10 +32,31 @@ function DirectionArrow({ z, heading }: { z: number; heading: SaiHeading }) {
 }
 
 export default function MasaaRoute({ heading, legs }: MasaaRouteProps) {
-  const arrowZs = useMemo(() => [-45, -30, -10, 10, 30, 45], []);
-  const greenLength = SAI_CORRIDOR.greenMarkers.toZ - SAI_CORRIDOR.greenMarkers.fromZ;
+  const { safa, marwah, lengthM, greenMarkers } = SAI_CORRIDOR;
+  // Direction arrows spread along the corridor, and leg pips along the
+  // west side — both derived from the corridor length, never hard-coded.
+  const arrowZs = useMemo(
+    () =>
+      [-0.75, -0.5, -0.17, 0.17, 0.5, 0.75].map(
+        (f) => (f * lengthM) / 2,
+      ),
+    [lengthM],
+  );
+  const greenLightZs = useMemo(() => {
+    const step = (greenMarkers.toZ - greenMarkers.fromZ) / 4;
+    return Array.from({ length: 5 }, (_, i) => greenMarkers.fromZ + i * step);
+  }, [greenMarkers]);
+  const pipZs = useMemo(
+    () =>
+      Array.from(
+        { length: SAI_TOTAL_LEGS },
+        (_, i) => safa.z + ((i + 0.5) / SAI_TOTAL_LEGS) * lengthM,
+      ),
+    [safa.z, lengthM],
+  );
+  const greenLength = greenMarkers.toZ - greenMarkers.fromZ;
   const greenCentre =
-    (SAI_CORRIDOR.greenMarkers.fromZ + SAI_CORRIDOR.greenMarkers.toZ) / 2;
+    (greenMarkers.fromZ + greenMarkers.toZ) / 2;
   const doneLegs = Math.max(0, Math.min(legs, SAI_TOTAL_LEGS));
   // The end the current leg heads towards — its ring glows brighter.
   const targetEnd = nextSaiTarget(legs);
@@ -64,7 +85,7 @@ export default function MasaaRoute({ heading, legs }: MasaaRouteProps) {
         </mesh>
       ))}
       {/* Green lights on both walls across the middle section. */}
-      {[-20, -10, 0, 10, 20].map((z) =>
+      {greenLightZs.map((z) =>
         [-9.7, 9.7].map((x) => (
           <mesh key={`${x}:${z}`} position={[x, 2.2, z]}>
             <boxGeometry args={[0.2, 0.9, 2.0]} />
@@ -98,8 +119,8 @@ export default function MasaaRoute({ heading, legs }: MasaaRouteProps) {
       {/* End markers at Safa and Marwah; the end the current leg heads
           towards glows brighter so the pilgrim can see where to go. */}
       {[
-        { z: SAI_CORRIDOR.safa.z, label: 'safa' },
-        { z: SAI_CORRIDOR.marwah.z, label: 'marwah' },
+        { z: safa.z, label: 'safa' },
+        { z: marwah.z, label: 'marwah' },
       ].map(({ z, label }) => {
         const isTarget = targetEnd === label && doneLegs < SAI_TOTAL_LEGS;
         return (
@@ -122,8 +143,7 @@ export default function MasaaRoute({ heading, legs }: MasaaRouteProps) {
 
       {/* Leg progress: seven pips along the west side of the corridor —
           gold when that leg is done, pale while it is still ahead. */}
-      {Array.from({ length: SAI_TOTAL_LEGS }, (_, i) => {
-        const z = -45 + i * 15;
+      {pipZs.map((z, i) => {
         const done = i < doneLegs;
         return (
           <mesh

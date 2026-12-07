@@ -1,10 +1,12 @@
 // Umrah Journey — landmarks shown in the 3D scenes and on the 2D map.
 // Positions are in scene metres (Mataf: origin = Kaaba centre, x = east,
-// z = south; Masaa: origin = corridor centre, x across, z along, Safa -60,
-// Marwah +60). Positions are indicative for learning, not survey data — the
-// UI says so where it matters.
+// z = south; Masaa: origin = corridor centre, x across, z along, Safa and
+// Marwah at the corridor ends — see SAI_CORRIDOR). Positions are
+// indicative for learning, not survey data — the UI says so where it
+// matters.
 import type { UmrahLandmark } from './types.ts';
 import { DRAFT_REVIEW } from './types.ts';
+import { SAI_CORRIDOR } from './umrah-route-data.ts';
 
 export const UMRAH_LANDMARKS: UmrahLandmark[] = [
   {
@@ -86,7 +88,7 @@ export const UMRAH_LANDMARKS: UmrahLandmark[] = [
     nameEn: 'Safa',
     summaryBn: 'সাঈর শুরু — সাফা পাহাড়ের স্থান। এখান থেকে প্রথম ধাপ মারওয়ার দিকে যায়।',
     scene: 'masaa',
-    position: { x: 0, y: 1, z: -60 },
+    position: { x: 0, y: 1, z: SAI_CORRIDOR.safa.z },
     sourceIds: ['quran-2-158', 'muslim-1218a'],
     review: { ...DRAFT_REVIEW },
   },
@@ -97,7 +99,7 @@ export const UMRAH_LANDMARKS: UmrahLandmark[] = [
     nameEn: 'Marwah',
     summaryBn: 'সাঈর শেষ — সপ্তম ধাপ এখানে শেষ হয়।',
     scene: 'masaa',
-    position: { x: 0, y: 1, z: 60 },
+    position: { x: 0, y: 1, z: SAI_CORRIDOR.marwah.z },
     sourceIds: ['quran-2-158', 'muslim-1218a'],
     review: { ...DRAFT_REVIEW },
   },

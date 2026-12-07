@@ -121,6 +121,72 @@ export function makeKiswahBumpTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/** Roughness map for the kiswah (v5, baked-fold approach): satin silk is
+ *  not uniformly rough — the crest of each fold is smoother (shinier)
+ *  where the cloth is stretched, the trough is rougher, and the seams are
+ *  the roughest of all. Same fold frequency as the bump map, same tile. */
+export function makeKiswahRoughnessTexture(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 128;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  for (let x = 0; x < w; x++) {
+    // Fold crest (sin = +1) -> smoother ~128; trough (sin = -1) -> ~180.
+    // Contrast stays modest: black satin must stay black, not glossy.
+    const s = Math.sin((x / w) * Math.PI * 2 * 3);
+    const v = Math.round(154 - 26 * s);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, 0, 1, h);
+  }
+  // Seams rougher: one tile covers 12.86 / 4 = 3.215 m, seam every 0.98 m.
+  const seamPx = (0.98 / 3.215) * w;
+  ctx.fillStyle = 'rgb(200,200,200)';
+  for (let x = 0; x <= w; x += seamPx) ctx.fillRect(x - 1, 0, 2, h);
+  const tex = canvasTexture(c, 4, 1);
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
+/** Normal map for the kiswah (v5): the same sinusoidal fold profile as
+ *  the bump map, differentiated analytically so the folds catch light
+ *  from the side — the baked-fold look without any downloaded asset.
+ *  Three full sine periods across the tile, so it wraps seamlessly. */
+export function makeKiswahNormalTexture(): THREE.CanvasTexture {
+  const w = 512;
+  const h = 128;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(w, h);
+  // Height h(x) = sin(2π·3·x/w); its slope is cos(2π·3·x/w) scaled by a
+  // peak slope of 0.45 — gentle folds; stronger slopes turned the cloth
+  // brown-gold under the floodlights in v5 screenshots.
+  const peakSlope = 0.45;
+  for (let x = 0; x < w; x++) {
+    const slope = Math.cos((x / w) * Math.PI * 2 * 3) * peakSlope;
+    const inv = 1 / Math.sqrt(slope * slope + 1);
+    const nx = -slope * inv;
+    const nz = inv;
+    const r = Math.round((nx * 0.5 + 0.5) * 255);
+    const g = 128;
+    const b = Math.round((nz * 0.5 + 0.5) * 255);
+    for (let y = 0; y < h; y++) {
+      const i = (y * w + x) * 4;
+      img.data[i] = r;
+      img.data[i + 1] = g;
+      img.data[i + 2] = b;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = canvasTexture(c, 4, 1);
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
 /** Hizam (gold band): 16 pieces, 4 per side — one framed panel per
  *  texture tile (repeatX 4). Each frame holds an abstract rosette;
  *  between frames, in the half-moon gap, a crescent motif; thin silver
